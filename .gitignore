@@ -1,0 +1,6 @@
+.DS_Store
+.env*
+config.js
+.taste-skill/
+node_modules/
+supabase/.temp/
