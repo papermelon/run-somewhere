@@ -59,7 +59,7 @@ export function createCourseMap(container, slug, segment = courses[slug].segment
   select(".geo-route").setAttribute("d", coursePath);
   const [first, , last] = segment;
   select(".geo-section").setAttribute("d", pathThrough([pointAt(points, first), ...points.filter(([k]) => k > first && k < last).map(p => p.slice(1)), pointAt(points, last)]));
-  const endpoints = (slug === 'gold-coast' ? [[0,'Start / finish']] : [[0,'Start'],[42.195,'Finish']]).map(([k,name]) => {
+  const endpoints = [[0,'Start'],[42.195,'Finish']].map(([k,name]) => {
     const g = document.createElementNS(SVG,'g');
     g.innerHTML = '<circle r="5" fill="#fffbd4" stroke="#19251e" stroke-width="2"/><text x="8" y="5">' + name + '</text>';
     select('.geo-ends').append(g);
@@ -97,6 +97,10 @@ export function createCourseMap(container, slug, segment = courses[slug].segment
       "transform",
       `translate(${px} ${py}) scale(${factor})`,
     );
+    const [[start,sx,sy],[finish,fx,fy]] = endpoints;
+    const together = Math.abs(sx-fx) < 46*factor && Math.abs(sy-fy) < 13*factor;
+    start.querySelector('text').textContent = together ? 'Start / finish' : 'Start';
+    finish.style.display = together ? 'none' : '';
     for (const [g, ex, ey] of endpoints) g.setAttribute('transform', 'translate('+ex+' '+ey+') scale('+factor+')');
     for (const [el, lx, ly] of labels) {
       el.setAttribute("transform", `translate(${lx} ${ly}) scale(${factor})`);

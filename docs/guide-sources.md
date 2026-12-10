@@ -1,8 +1,8 @@
 # Spoken field notes
 
-The guide includes an introduction, three short preview moments and four distance-triggered stops per city. Each passage is original writing for Run Somewhere. The matching transcript and recording path are served from Supabase. The GPS distance triggers mark approximate positions in the virtual course.
+The guide includes an introduction, three short preview moments and distance-triggered stops along each route. Each passage is original writing for Run Somewhere. The matching transcript and recording path are served from Supabase. The GPS distance triggers mark approximate positions in the virtual course.
 
-The current MP3s use ElevenLabs’ stock Darian voice and Multilingual v2 model. They were rendered during Builder Day from the public scripts in `db/006-coached-guides.sql`. Enabling audio plays the files served by Run Somewhere. If a recording cannot play, devices with speech synthesis can read the same transcript aloud.
+The current MP3s use ElevenLabs’ stock Darian voice and Multilingual v2 model. They were rendered during Builder Day from the public scripts in `db/006-coached-guides.sql` and `db/008-world-postcards.sql`. Enabling audio plays the files served by Run Somewhere. If a recording cannot play, devices with speech synthesis can read the same transcript aloud.
 
 The writing uses an effort check, a detail a runner can picture, or a question with room for a personal answer. Nike’s interview with its running coach and its published run plans informed the use of runner-led effort and recovery. Run Somewhere wrote the scripts and selected its own narrator. [Nike’s coach interview](https://about.nike.com/en/magazine/coach-chris-bennett-interview) · [Nike’s guided-run examples](https://www.nike.com/running/half-marathon-training-plan)
 

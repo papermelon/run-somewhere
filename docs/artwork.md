@@ -1,6 +1,6 @@
 # Artwork and reconstruction
 
-All 22 landscape and aerial plates were generated for Run Somewhere on 10 December 2026 with Codex’s built-in image generation tool. They depict imagined scenes. Course maps use a separate geographic data source. The app animates the runner, camera and route line in the browser.
+The landscape and aerial plates were generated for Run Somewhere on 10 December 2026 with Codex’s built-in image generation tool. They depict imagined scenes. Course maps use a separate geographic data source. The app animates the runner, camera and route line in the browser.
 
 The image files are under `assets/`. The preview link image combines the Kyoto plate with the new Run Somewhere lettering. These are the generation briefs.
 
@@ -144,3 +144,8 @@ Meet the skyline. Road just north of central Surfers Paradise, looking SOUTH pas
 Deep inside Hong Kong's Western Harbour Crossing ROAD TUNNEL below Victoria Harbour. A runner's eye as a SIDE-SCROLLING GAME BACKDROP, looking right across the empty carriageway at the long tiled tunnel WALL. The composition must give the side-on runner a flat continuous horizontal road in the lower fifth. The roof and the WALL occupy all the upper four fifths; absolutely no opening, no exterior, no skyline, no water, no light at the end, no people, no vehicles. A cinematic rhythmic sequence of small warm amber ceiling lamps, subtly mottled cream tiles in their pools of light, a cool grey utility conduit running horizontally along the wall, dark orange lower wall band. Gentle shallow recession, not a one-point vanishing point tunnel. Dramatic bands of warm ochre light over charcoal shadows, quietly tactile old ink, atmospheric and authentic, not futuristic.
 
 </details>
+
+
+## World marathon postcards
+
+Each of the eight additional courses has three original travel illustrations aligned with its featured kilometers. They use a screenprinted palette of celadon, blue-green, ochre and burnt orange. The middle scene also serves as the race cover. Start and finish cards show the corresponding point on a map. [Course references](world-courses.md)
