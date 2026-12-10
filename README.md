@@ -23,7 +23,7 @@ Location is requested when you start GPS. Position fixes stay in memory. The app
 
 ## How it works
 
-Supabase Postgres serves the three postcards, their nine geolocated scenes, twelve distance milestones and twenty-four recorded guides. Each scene links its illustration and caption to a place and kilometer on the course. GitHub Pages hosts the web app and media.
+Supabase Postgres serves the three postcards, their nine geolocated scenes, twelve distance milestones and twenty-four recorded guides. Each scene links its illustration and caption to a place and kilometer on the course. GitHub Pages hosts the web app and media. The header and favicon use the original runby.design logo.
 
 The course maps follow organizer references. The aerial view draws nearby buildings from OpenFreeMap and OpenMapTiles data, with attribution to OpenStreetMap contributors. [Route sources](docs/route-accuracy.md) · [Map attribution](https://www.openstreetmap.org/copyright)
 
