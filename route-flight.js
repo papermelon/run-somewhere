@@ -55,13 +55,13 @@ export function createRouteFlight(canvas, slug) {
   if (!course || !ctx) return { setKm() {}, destroy() {} };
   const {points, pixel} = layout(course);
   const angles = anglesFor(points);
-  const palette = districts[slug];
+  const palette = districts[slug] ?? districts.kyoto;
   const labels = course.labels.map(([lat, lon, name]) => [...pixel(...projected(lat, lon)), name]);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const map = new Image();
   const abort = new AbortController();
   let buildings = [], km = 0, frame = 0, disposed = false;
-  const city = { kyoto: 'Kyoto', 'hong-kong': 'Hong Kong', 'gold-coast': 'Gold Coast' }[slug];
+  const city = course.city ?? { kyoto: 'Kyoto', 'hong-kong': 'Hong Kong', 'gold-coast': 'Gold Coast' }[slug];
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', city + ' marathon aerial course reconstruction');
 

@@ -11,7 +11,7 @@ const el = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const FULL = 42195;
 const MOMENT_MS = 8000;
-const order = ['kyoto', 'hong-kong', 'gold-coast'];
+const featured = ['kyoto', 'hong-kong', 'gold-coast'];
 const titles = {kyoto:'Along the Katsura.', 'hong-kong':'Under the harbour.', 'gold-coast':'Beside the Pacific.'};
 let races = [];
 let race;
@@ -39,7 +39,7 @@ let displayedMeters = 0;
 const imagePath = stem => './assets/' + stem + '.webp';
 const sceneSizes = '(max-width:720px) calc(100vw - 40px), (min-width:1640px) 960px, 62vw';
 function imageChoices(stem) {
-  const fullWidth = order.includes(stem) || stem === 'kyoto-run' ? 1536 : 1080;
+  const fullWidth = featured.includes(stem) || stem === 'kyoto-run' ? 1536 : 1080;
   return imagePath(stem + '-small') + ' 720w, ' + imagePath(stem) + ' ' + fullWidth + 'w';
 }
 const kmLabel = meters => meters === FULL ? '42.195' : (meters / 1000).toFixed(2);
@@ -198,10 +198,11 @@ function renderStory() {
   el('card').dataset.mode = mode;
   el('view-heading').textContent = race.city + ' · ' + (run ? 'Virtual marathon' : preview ? 'Course preview' : recap ? 'Race-day note' : 'Race postcard');
   el('chapter').textContent = cover ? 'Three moments on the course' : recap ? 'What to take away' : run ? 'Your virtual marathon' : 'Moment 0' + (step + 1) + ' / 03';
-  el('moment').textContent = cover ? titles[race.slug] : recap ? 'Race-day note' : run ? mark.title : moment.title;
+  el('moment').textContent = cover ? (titles[race.slug] ?? race.section) : recap ? 'Race-day note' : run ? mark.title : moment.title;
   el('caption').textContent = cover ? race.introduction : recap ? race.takeaway : run ? mark.guidance : moment.caption;
   if (run) {
-    setScene(mark.artwork, 'Illustration of ' + mark.title);
+    setScene(mark.artwork, race.course_geometry && /-(?:start|finish|km-\d+)$/.test(mark.artwork)
+      ? 'Course map showing ' + mark.title : 'Illustration of ' + mark.title);
   } else if (preview) {
     setScene(moment.artwork, moment.place_name + '. ' + moment.caption);
   } else {
@@ -392,7 +393,9 @@ function selectRace(slug, focus = false) {
   }
 }
 function renderGallery() {
-  const visible = races.filter(item => !savedOnly || saved(item.slug));
+  const country = el('country-filter').value;
+  const visible = races.filter(item => (!country || item.country === country) && (!savedOnly || saved(item.slug)));
+  el('race-count').textContent = visible.length + (visible.length === 1 ? ' marathon' : ' marathons');
   el('no-saved').hidden = visible.length > 0;
   const cards = visible.map(item => {
     const card = document.createElement('article');
@@ -501,6 +504,7 @@ function bindControls() {
     paintPosition();
     el('map').focus({preventScroll:true});
   };
+  el('country-filter').onchange = renderGallery;
   el('saved-filter').onclick = () => {
     savedOnly = !savedOnly;
     el('saved-filter').setAttribute('aria-pressed', String(savedOnly));
@@ -529,7 +533,16 @@ async function openApp() {
   const response = await fetch(url, {headers:{apikey:config.key}, signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('Unavailable');
   const rows = await response.json();
-  races = order.map(slug => rows.find(row => row.slug === slug)).filter(row => row?.moments.length === 3 && row.landmarks.length);
+  for (const row of rows) {
+    if (/^[a-z0-9-]+$/.test(row.slug) && row.course_geometry?.points?.length && row.course_geometry?.labels?.length) {
+      courses[row.slug] = row.course_geometry;
+    }
+  }
+  const priority = slug => featured.includes(slug) ? featured.indexOf(slug) : featured.length;
+  races = rows.filter(row => Object.hasOwn(courses,row.slug) && row.moments?.length === 3 && row.landmarks?.length)
+    .sort((a,b) => priority(a.slug)-priority(b.slug) || a.city.localeCompare(b.city));
+  const countries = [...new Set(races.map(item => item.country))].sort((a,b)=>a.localeCompare(b));
+  el('country-filter').replaceChildren(new Option('All destinations',''),...countries.map(name => new Option(name,name)));
   if (!races.length) throw Error('Missing postcards');
   for (const item of races) registerGuides(item.slug, item.guides);
   bindControls();

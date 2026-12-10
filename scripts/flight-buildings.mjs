@@ -1,11 +1,12 @@
+import { mapCourses } from './map-courses.mjs';
 import fs from 'node:fs/promises';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
-import {courses,layout} from '../courses.js';
+import {layout} from '../courses.js';
 
 const {tiles:[template]}=await (await fetch('https://tiles.openfreemap.org/planet')).json();
 const n=2**14;
-for(const [slug,course] of Object.entries(courses)){
+for(const [slug,course] of Object.entries(mapCourses)){
   const {left,top,scale,points}=layout(course);
   const metresPerUnit=40075016.7*Math.cos(course.points[0][1]*Math.PI/180)*scale;
   const radius=340/metresPerUnit;

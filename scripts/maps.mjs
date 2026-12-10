@@ -1,8 +1,8 @@
-import fs from "node:fs/promises";
+import { mapCourses } from './map-courses.mjs';
 import { VectorTile } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
 import sharp from "sharp";
-import { courses, layout } from "../courses.js";
+import { layout } from "../courses.js";
 
 const manifest = await (
   await fetch("https://tiles.openfreemap.org/planet")
@@ -26,7 +26,7 @@ const palette = {
   water: "#2c5660",
   waterway: "#49737a",
 };
-for (const [slug, course] of Object.entries(courses)) {
+for (const [slug, course] of Object.entries(mapCourses)) {
   const { left, top, scale } = layout(course);
   const z = 12,
     n = 2 ** z,

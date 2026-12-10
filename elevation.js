@@ -1,3 +1,4 @@
+import { courses } from './courses.js';
 // Reconstructed heights and segment provenance are documented in docs/elevation-sources.md.
 const profiles = {
   kyoto: {
@@ -61,7 +62,19 @@ function heightLabel(n) {
 
 export function createElevation(container, slug, onSeekKm) {
   const profile = profiles[slug];
-  if (!profile) throw new Error('Unknown elevation profile');
+  if (!profile) {
+    const course = courses[slug];
+    const root = document.createElement('section');
+    root.className = 'elevation-profile';
+    const heading = document.createElement('h3'), text = document.createElement('p'), source = document.createElement('a');
+    heading.textContent = 'Course terrain';
+    text.textContent = course.terrain;
+    source.textContent = 'Organizer’s course guide ↗';
+    source.href = course.source;
+    root.append(heading,text,source);
+    container.replaceChildren(root);
+    return {setKm() {},destroy() {root.remove();}};
+  }
   const { start, end, bounds, heights, band } = profile;
   const toY = height => 96 - (height - bounds[0]) / (bounds[1]-bounds[0]) * 88;
   const xPercent = km => (km-start)/(end-start)*100;

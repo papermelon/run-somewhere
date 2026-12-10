@@ -323,3 +323,7 @@ footer { color: var(--muted); border-top: 1px solid var(--rule); min-height: 62p
 }
 #card:is([data-mode=preview],[data-mode=run]) .frame[data-view=landscape] #art-label {top:62px;bottom:auto}
 @media(max-width:720px){#card:is([data-mode=preview],[data-mode=run]) .frame[data-view=landscape] #art-label{top:53px}}
+.catalogue-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px;color:var(--muted);font:12px/1.4 var(--mono)}
+.catalogue-tools select{color:var(--cream,#f6f3df);background:var(--surface);border:1px solid var(--rule);border-radius:6px;min-height:40px;padding:7px 26px 7px 10px;max-width:100%;font:inherit}
+#race-count{margin-left:auto}
+@media(max-width:425px){.catalogue-tools{gap:7px}.catalogue-tools label{font-size:10px}.catalogue-tools select{padding-right:12px}.catalogue-tools #race-count{font-size:10px}}

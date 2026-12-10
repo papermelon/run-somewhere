@@ -29,7 +29,7 @@ export function createLocator(race) {
       byId('locator-place').textContent = text;
       byId('locator-km').textContent = 'Approx. km ' + distance;
       byId('map-key').textContent = 'Postcard · km ' + fmt(first) + '–' + fmt(last);
-      byId('art-label').textContent = 'Illustrated reconstruction';
+      byId('art-label').textContent = running && race.course_geometry && /-(?:start|finish|km-\d+)$/.test(mark.artwork) ? 'Geographic course reconstruction' : 'Illustrated reconstruction';
     }
   };
 }
@@ -37,7 +37,7 @@ export function createLocator(race) {
 export function createRouteTour(race, onPosition) {
   const slug = race.slug, section = race.moments.map(moment => moment.course_km);
   const video = byId('film-player'), range = byId('tour-scrub'), play = byId('tour-play');
-  const kinds = ['route','art',...(slug === 'kyoto' ? ['film'] : [])];
+  const kinds = ['route', race.course_geometry ? 'section' : 'art', ...(slug === 'kyoto' ? ['film'] : [])];
   const modes = byId('tour-modes');
   modes.replaceChildren();
   let kind = slug === 'kyoto' ? 'film' : 'route', km = kind === 'film' ? 3 : 0;
@@ -47,7 +47,7 @@ export function createRouteTour(race, onPosition) {
   const buttons = kinds.map(key => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = {route:'Whole course', art:'Illustrated section', film:'Kyoto 3D film'}[key];
+    btn.textContent = {route:'Whole course', art:'Illustrated section', section:'Featured stretch', film:'Kyoto 3D film'}[key];
     btn.onclick = () => choose(key,true);
     modes.append(btn);
     return btn;
@@ -59,7 +59,7 @@ export function createRouteTour(race, onPosition) {
     byId('tour-km').textContent = 'km ' + km.toFixed(1);
     byId('tour-start').textContent = 'km ' + fmt(lo);
     byId('tour-end').textContent = fmt(hi) + ' km';
-    if (kind === 'route') flight?.setKm(km);
+    if (kind === 'route' || kind === 'section') flight?.setKm(km);
     if (kind === 'art') painting?.setProgress((km-lo)/(hi-lo));
     elevation?.setKm(km);
     onPosition(km);
@@ -120,12 +120,13 @@ export function createRouteTour(race, onPosition) {
     if (reset) km=lo;
     range.min = lo; range.max = hi; range.step = '0.01';
     buttons.forEach((btn,i) => btn.setAttribute('aria-pressed',String(kinds[i]===kind)));
-    byId('flight-canvas').hidden = kind !== 'route';
+    const aerialMap = kind === 'route' || kind === 'section';
+    byId('flight-canvas').hidden = !aerialMap;
     byId('fly-canvas').hidden = byId('fly-scene').hidden = kind !== 'art';
     video.hidden = kind !== 'film';
-    byId('flight-credit').hidden = kind !== 'route';
+    byId('flight-credit').hidden = !aerialMap;
     byId('film-credit').hidden = kind !== 'film';
-    if (kind === 'route' && !flight) flight=createRouteFlight(byId('flight-canvas'),slug);
+    if (aerialMap && !flight) flight=createRouteFlight(byId('flight-canvas'),slug);
     if (kind === 'art' && !painting) {
       byId('fly-scene').src='./assets/fly-'+slug+'.webp';
       byId('fly-scene').alt='Illustrated aerial of '+race.section;
@@ -133,7 +134,7 @@ export function createRouteTour(race, onPosition) {
     }
     if (kind === 'film' && !video.hasAttribute('src')) video.src='./assets/katsura-river.mp4';
     if (kind === 'film' && reset && video.readyState) video.currentTime=0;
-    byId('art-label').textContent = {film:'3D reconstruction · Katsura River',route:'Approximate route · aerial map',art:'Illustrated aerial reconstruction'}[kind];
+    byId('art-label').textContent = {film:'3D reconstruction · Katsura River',route:'Approximate route · aerial map',section:'Featured stretch · aerial map',art:'Illustrated aerial reconstruction'}[kind];
     draw();
     if (autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches) start();
   }
