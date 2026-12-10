@@ -1,0 +1,362 @@
+{
+  "slug": "berlin",
+  "city": "Berlin",
+  "country": "Germany",
+  "race": "BMW Berlin Marathon",
+  "section": "Through Brandenburg Gate",
+  "introduction": "Turn onto Unter den Linden and look west. Under the four horses on Brandenburg Gate, the road opens into the last straight of the Berlin Marathon.",
+  "takeaway": "The gate comes before the timing line. Save a little for the roughly 400 metres that follow it along Straße des 17. Juni.",
+  "official_url": "https://www.generali-berlin-marathon.com/en/race-weekend/course",
+  "artwork_alt": "An illustrated view west across Pariser Platz, through the columns of Brandenburg Gate toward the Tiergarten.",
+  "course_edition": "2026 reference course",
+  "start_place": "Straße des 17. Juni, Tiergarten",
+  "finish_place": "Straße des 17. Juni, west of Brandenburg Gate",
+  "source": "https://maps.scc-events.com/maps/0190fe72-54d1-7103-88d9-219da00683be/embed/en",
+  "points": [
+    [
+      0.0,
+      52.5152,
+      13.3602
+    ],
+    [
+      0.696,
+      52.5151,
+      13.35
+    ],
+    [
+      2.489,
+      52.5128,
+      13.3239
+    ],
+    [
+      2.6,
+      52.5133,
+      13.3226
+    ],
+    [
+      2.793,
+      52.515,
+      13.3228
+    ],
+    [
+      3.884,
+      52.5237,
+      13.33
+    ],
+    [
+      4.563,
+      52.5257,
+      13.3395
+    ],
+    [
+      6.527,
+      52.5223,
+      13.368
+    ],
+    [
+      6.758,
+      52.521,
+      13.3706
+    ],
+    [
+      6.961,
+      52.5209,
+      13.3736
+    ],
+    [
+      7.963,
+      52.5239,
+      13.3875
+    ],
+    [
+      8.32,
+      52.5271,
+      13.3872
+    ],
+    [
+      9.053,
+      52.5294,
+      13.3974
+    ],
+    [
+      9.468,
+      52.5297,
+      13.4036
+    ],
+    [
+      10.237,
+      52.5275,
+      13.4143
+    ],
+    [
+      10.356,
+      52.5268,
+      13.4157
+    ],
+    [
+      10.732,
+      52.524,
+      13.4124
+    ],
+    [
+      12.022,
+      52.5185,
+      13.429
+    ],
+    [
+      13.14,
+      52.5099,
+      13.4212
+    ],
+    [
+      13.487,
+      52.5108,
+      13.4164
+    ],
+    [
+      14.604,
+      52.5018,
+      13.4094
+    ],
+    [
+      15.317,
+      52.4987,
+      13.4184
+    ],
+    [
+      16.561,
+      52.4882,
+      13.4249
+    ],
+    [
+      16.748,
+      52.4866,
+      13.4241
+    ],
+    [
+      18.014,
+      52.489,
+      13.406
+    ],
+    [
+      19.58,
+      52.4935,
+      13.384
+    ],
+    [
+      20.122,
+      52.4915,
+      13.3768
+    ],
+    [
+      21.218,
+      52.4944,
+      13.3613
+    ],
+    [
+      21.659,
+      52.4906,
+      13.3602
+    ],
+    [
+      22.696,
+      52.489,
+      13.345
+    ],
+    [
+      23.779,
+      52.4793,
+      13.3449
+    ],
+    [
+      25.182,
+      52.4691,
+      13.3326
+    ],
+    [
+      25.624,
+      52.4715,
+      13.3276
+    ],
+    [
+      26.176,
+      52.4716,
+      13.3195
+    ],
+    [
+      27.003,
+      52.4676,
+      13.3092
+    ],
+    [
+      27.112,
+      52.4683,
+      13.3081
+    ],
+    [
+      27.251,
+      52.4677,
+      13.3063
+    ],
+    [
+      28.453,
+      52.4708,
+      13.2893
+    ],
+    [
+      29.324,
+      52.4769,
+      13.2812
+    ],
+    [
+      31.171,
+      52.4882,
+      13.3013
+    ],
+    [
+      31.572,
+      52.4883,
+      13.3072
+    ],
+    [
+      32.101,
+      52.4905,
+      13.3142
+    ],
+    [
+      32.539,
+      52.4936,
+      13.3102
+    ],
+    [
+      33.338,
+      52.5005,
+      13.3133
+    ],
+    [
+      34.864,
+      52.5044,
+      13.3349
+    ],
+    [
+      35.498,
+      52.5016,
+      13.3429
+    ],
+    [
+      36.858,
+      52.4979,
+      13.362
+    ],
+    [
+      38.228,
+      52.5089,
+      13.3709
+    ],
+    [
+      39.992,
+      52.511,
+      13.3967
+    ],
+    [
+      40.152,
+      52.5125,
+      13.3964
+    ],
+    [
+      40.347,
+      52.5124,
+      13.3935
+    ],
+    [
+      40.631,
+      52.5149,
+      13.393
+    ],
+    [
+      41.081,
+      52.5146,
+      13.3863
+    ],
+    [
+      41.307,
+      52.5166,
+      13.3857
+    ],
+    [
+      41.628,
+      52.5164,
+      13.3809
+    ],
+    [
+      41.837,
+      52.5163,
+      13.3778
+    ],
+    [
+      42.195,
+      52.516,
+      13.3725
+    ]
+  ],
+  "labels": [
+    [
+      52.5145,
+      13.3502,
+      "Victory Column"
+    ],
+    [
+      52.4964,
+      13.426,
+      "Kreuzberg"
+    ],
+    [
+      52.4838,
+      13.3422,
+      "Schöneberg"
+    ],
+    [
+      52.5163,
+      13.3777,
+      "Brandenburg Gate"
+    ]
+  ],
+  "moments": [
+    {
+      "course_km": 41.31,
+      "place_name": "Unter den Linden",
+      "title": "Find the gate",
+      "caption": "Turn west onto Unter den Linden. Look along the boulevard and find the four horses on the roofline."
+    },
+    {
+      "course_km": 41.84,
+      "place_name": "Brandenburg Gate",
+      "title": "Under the columns",
+      "caption": "Pariser Platz opens around you. Then the columns slip past, and for a moment the gate fills your whole view."
+    },
+    {
+      "course_km": 42.1,
+      "place_name": "Straße des 17. Juni",
+      "title": "Keep running",
+      "caption": "The gate is behind you now. Follow the avenue into the Tiergarten and let the finish come to you."
+    }
+  ],
+  "landmarks": [
+    {
+      "meters": 0,
+      "title": "Tiergarten start",
+      "guidance": "You’re starting in the Tiergarten. The Victory Column stands ahead on the avenue, with its golden figure high above the trees."
+    },
+    {
+      "meters": 41840,
+      "title": "Brandenburg Gate",
+      "guidance": "There’s the gate, crowned by a chariot with four horses. Pass beneath it and hold your rhythm for the last stretch."
+    },
+    {
+      "meters": 42195,
+      "title": "Tiergarten finish",
+      "guidance": "That’s the line. The gate is behind you and the Tiergarten is on either side. You’ve closed the loop through Berlin."
+    }
+  ],
+  "terrain_note": "The organizer describes the 42.195 km route as having very little elevation gain."
+}
