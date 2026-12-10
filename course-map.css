@@ -1,1 +1,85 @@
-.geo-map{width:100%;height:100%;position:relative;overflow:hidden;background:#41594d}.geo-map .geo-surface{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.geo-map .geo-surface:active{cursor:grabbing}.geo-map path{stroke-linecap:round;stroke-linejoin:round}.geo-places text{font:600 12px system-ui,sans-serif;fill:#fff9df;stroke:#263c34;stroke-width:3px;paint-order:stroke;pointer-events:none}.geo-controls{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;padding:3px;background:#17251eee;border:1px solid #778775;border-radius:19px}.geo-controls button{appearance:none;display:grid;place-items:center;font:20px/1 system-ui;color:#f2f4d9;background:transparent;min-width:36px;min-height:36px;border-radius:50%;border:0;cursor:pointer}.geo-controls button:hover{background:#33473b}.geo-credit{position:absolute;right:0;bottom:0;padding:2px 5px;font:9px/1.4 system-ui;color:#f0f1de;background:#1b2b23e8}.geo-credit a{color:inherit}.geo-map .geo-surface .geo-marker{pointer-events:none}@media(max-width:450px){.geo-controls{left:6px}.geo-places text{font-size:10px}.geo-credit{font-size:8px}}
+.geo-map {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #41594d;
+}
+.geo-map .geo-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.geo-map .geo-surface:active {
+  cursor: grabbing;
+}
+.geo-map path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.geo-places text {
+  font:
+    600 12px system-ui,
+    sans-serif;
+  fill: #fff9df;
+  stroke: #263c34;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.geo-controls {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  background: #17251eee;
+  border: 1px solid #778775;
+  border-radius: 19px;
+}
+.geo-controls button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  font: 20px/1 system-ui;
+  color: #f2f4d9;
+  background: transparent;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+}
+.geo-controls button:hover {
+  background: #33473b;
+}
+.geo-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 5px;
+  font: 9px/1.4 system-ui;
+  color: #f0f1de;
+  background: #1b2b23e8;
+}
+.geo-credit a {
+  color: inherit;
+}
+.geo-map .geo-surface .geo-marker {
+  pointer-events: none;
+}
+@media (max-width: 450px) {
+  .geo-controls {
+    left: 6px;
+  }
+  .geo-places text {
+    font-size: 10px;
+  }
+  .geo-credit {
+    font-size: 8px;
+  }
+}
