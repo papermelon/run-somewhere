@@ -95,8 +95,9 @@ h2 { font-size: clamp(30px,2.7vw,47px); line-height: 1.05; letter-spacing: -.055
   border-radius: 8px 8px 0 0;
   background: #a4b7a2;
 }
-.frame > img, #fly-canvas, #map-panel { position: absolute; inset: 0; width: 100%; height: 100%; }
-.frame > img { object-fit: cover; display: block; }
+.frame > img, #scene-picture, #fly-canvas, #map-panel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame > img, #scene-picture img { width:100%; height:100%; object-fit:cover; display:block; }
+#scene-picture { display:block; pointer-events:none; }
 #scene { object-position: var(--pan,55%) 58%; }
 #card[data-mode=preview] #scene, #card[data-mode=run] #scene { object-position: var(--pan,55%) 88%; }
 #fly-scene { transform: scale(var(--flight-scale,1.18)) translate(var(--flight-x,0),var(--flight-y,0)); }
@@ -255,3 +256,70 @@ footer { color: var(--muted); border-top: 1px solid var(--rule); min-height: 62p
 .frame[data-view=flyover] #art-label {max-width: min(420px,calc(100% - 22px)); line-height:1.35}
 @media(max-width:720px){#race-details{order:9}}
 #card[data-mode=preview] #back { padding-inline: 4px; border-color: transparent; color: var(--muted); font-size: 13px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The wide view uses the same scene, controls and playback position. */
+.viewer {position:relative}
+.view-tools {position:absolute;left:12px;top:12px;z-index:2}
+.view-heading {display:none}
+#expand-view {display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px;padding:0 12px;color:var(--ink);background:#17211ef2;border-radius:24px;gap:8px}
+#expand-view svg {width:17px;height:17px;flex:none}
+#expand-label {font:12px var(--mono)}
+#card[data-mode=preview] #scene {transform:scale(1.1) translateX(var(--terrain-shift,0%));transition:transform .12s linear}
+#card[data-mode=preview] #runner {transition:left .12s linear}
+.expanded-view .mast,.expanded-view footer,.expanded-view #races,.expanded-view #journal {display:none}
+.expanded-view main {max-width:1320px;padding:10px clamp(15px,3vw,38px) 30px}
+.expanded-view #card {
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  grid-template-areas:"viewhead viewhead" "scene scene" "metric metric" "line line" "caption actions" "status extras" "transcript details";
+  column-gap:24px;row-gap:0;align-items:start
+}
+.expanded-view .story,.expanded-view .viewer {display:contents}
+.expanded-view .story > .destination,.expanded-view .story > h1,.expanded-view .story > .race {display:none}
+.expanded-view .view-tools {grid-area:viewhead;position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1px 0 9px}
+.expanded-view .view-heading {display:flex;align-items:center;gap:9px;min-width:0}
+.view-heading img {width:38px;height:38px}
+.view-heading .kicker {font-size:10px;color:var(--lime)}
+.view-heading strong {display:block;font-size:18px;line-height:1.25;letter-spacing:-.035em}
+.expanded-view #expand-view {border:1px solid var(--rule);background:transparent}
+.expanded-view .frame {grid-area:scene;height:clamp(300px,58svh,700px);border-radius:7px 7px 0 0}
+.expanded-view .course-bar {grid-area:metric;min-height:62px;padding-block:8px}
+.expanded-view #run-progress {grid-area:line}
+.expanded-view .copy {grid-area:caption;margin:19px 0 3px}
+.expanded-view .copy h2 {margin:6px 0}
+.expanded-view .description {max-width:62ch}
+.expanded-view .actions {grid-area:actions;justify-content:flex-end;margin-top:22px}
+.expanded-view .support-actions {grid-area:extras;justify-content:flex-end}
+.expanded-view #gps-status {grid-area:status}
+.expanded-view #guide-transcript {grid-area:transcript}
+.expanded-view #race-details {grid-area:details}
+@media (max-width:1030px) {
+  body:not(.expanded-view) #expand-label {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+  body:not(.expanded-view) #expand-view {padding:0}
+}
+@media (max-width:720px) {
+  .view-tools {left:8px;top:8px}
+  body:not(.expanded-view) #card:is([data-mode=preview],[data-mode=run]) .destination {display:none}
+  body:not(.expanded-view) #card:is([data-mode=preview],[data-mode=run]) h1 {font-size:clamp(35px,9vw,53px);margin:0 0 5px}
+  body:not(.expanded-view) #card:is([data-mode=preview],[data-mode=run]) .viewer {margin-top:10px}
+  .expanded-view main {padding:7px 12px max(24px,env(safe-area-inset-bottom))}
+  .expanded-view #card {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"viewhead" "scene" "metric" "line" "caption" "actions" "status" "extras" "transcript" "details"
+  }
+  .expanded-view .view-tools {padding-bottom:6px}
+  .expanded-view #expand-view {min-height:44px;padding:0 11px}
+  .expanded-view #expand-label {font-size:10px}
+  .expanded-view .view-heading {gap:6px}
+  .view-heading img {width:29px;height:29px}
+  .view-heading strong {font-size:15px}
+  .view-heading .kicker {font-size:9px}
+  .expanded-view .frame {height:clamp(236px,46svh,530px)}
+  .expanded-view .course-bar {min-height:54px;padding-block:4px}
+  .expanded-view .copy {margin:15px 0 11px}
+  .expanded-view .description {font-size:16px;line-height:1.36}
+  .expanded-view .actions,.expanded-view .support-actions {justify-content:flex-start;margin-top:0}
+  .expanded-view .support-actions {margin-top:6px}
+}
+#card:is([data-mode=preview],[data-mode=run]) .frame[data-view=landscape] #art-label {top:62px;bottom:auto}
+@media(max-width:720px){#card:is([data-mode=preview],[data-mode=run]) .frame[data-view=landscape] #art-label{top:53px}}

@@ -27,11 +27,17 @@ let speaking = false;
 let voiceEnabled = false;
 let speechVersion = 0;
 let savedOnly = false;
+let expanded = false;
 let startPending = false;
 let runMotion;
 let displayedMeters = 0;
 
 const imagePath = stem => './assets/' + stem + '.webp';
+const sceneSizes = '(max-width:720px) calc(100vw - 40px), (min-width:1640px) 960px, 62vw';
+function imageChoices(stem) {
+  const fullWidth = order.includes(stem) || stem === 'kyoto-run' ? 1536 : 1080;
+  return imagePath(stem + '-small') + ' 720w, ' + imagePath(stem) + ' ' + fullWidth + 'w';
+}
 const kmLabel = meters => meters === FULL ? '42.195' : (meters / 1000).toFixed(2);
 function currentLandmark(meters = metersFor(race.slug)) {
   return race.landmarks.filter(mark => mark.meters <= meters).at(-1);
@@ -67,13 +73,21 @@ function updateTranscript() {
   el('guide-transcript').hidden = mode === 'recap';
 }
 function setScene(stem, alt) {
-  if (el('scene').getAttribute('src') !== imagePath(stem)) el('scene').src = imagePath(stem);
+  const sizes = expanded ? '(min-width:1320px) 1244px, calc(100vw - 24px)' : sceneSizes;
+  el('scene-small').sizes = sizes;
+  el('scene').sizes = sizes;
+  if (el('scene').getAttribute('src') !== imagePath(stem)) {
+    el('scene-small').srcset = imagePath(stem + '-small') + ' 720w';
+    el('scene').srcset = imageChoices(stem);
+    el('scene').src = imagePath(stem);
+  }
   el('scene').alt = alt;
 }
 function setView(next, refit = false) {
   view = next;
   const mapping = next === 'map', flying = next === 'flyover';
   el('map-panel').hidden = !mapping;
+  el('scene-picture').hidden = mapping || flying;
   el('scene').hidden = mapping || flying;
   el('fly-scene').hidden = !flying;
   el('fly-canvas').hidden = !flying;
@@ -107,6 +121,7 @@ function paintPosition() {
   const frame = el('frame');
   frame.style.setProperty('--runner-left', (19 + 53 * progress) + '%');
   frame.style.setProperty('--pan', (55 + 20 * progress) + '%');
+  frame.style.setProperty('--terrain-shift', (3.5 - 7 * progress) + '%');
   frame.style.setProperty('--flight-x', (-4 + 8 * progress) + '%');
   frame.style.setProperty('--flight-y', (3 - 6 * progress) + '%');
   frame.style.setProperty('--flight-scale', (1.18 + progress * .13).toFixed(3));
@@ -161,6 +176,7 @@ function renderStory() {
   const mark = currentLandmark();
   const moment = race.moments[step];
   el('card').dataset.mode = mode;
+  el('view-heading').textContent = race.city + ' · ' + (run ? 'Virtual marathon' : preview ? 'Course preview' : recap ? 'Race-day note' : 'Race postcard');
   el('chapter').textContent = cover ? 'Three moments on the course' : recap ? 'What to take away' : run ? 'Your virtual marathon' : 'Moment 0' + (step + 1) + ' / 03';
   el('moment').textContent = cover ? titles[race.slug] : recap ? 'Race-day note' : run ? mark.title : moment.title;
   el('caption').textContent = cover ? race.introduction : recap ? race.takeaway : run ? mark.guidance : moment.caption;
@@ -184,8 +200,9 @@ function renderStory() {
   el('gps-status').hidden = !run;
   el('voice').hidden = recap;
   el('film-open').hidden = race.slug !== 'kyoto' || run;
-  el('course-label').textContent = run ? 'Current landmark' : 'Course line';
-  el('section-name').textContent = run ? mark.title : race.section;
+  const nextLandmark = race.landmarks.find(item => item.meters > displayedMeters);
+  el('course-label').textContent = run ? nextLandmark ? 'Next at ' + nextLandmark.meters / 1000 + ' km' : 'Finish line' : 'Course line';
+  el('section-name').textContent = run ? (nextLandmark || mark).title : race.section;
   [...el('progress').children].forEach((button, i) => {
     if (preview && i === step) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
@@ -265,6 +282,8 @@ function renderLandmarks() {
     article.className = earned ? 'landmark earned' : 'landmark upcoming';
     if (earned) {
       const img = document.createElement('img');
+      img.sizes = '(max-width:900px) 44vw, 22vw';
+      img.srcset = imageChoices(mark.artwork);
       img.src = imagePath(mark.artwork);
       img.alt = '';
       img.loading = 'lazy';
@@ -288,6 +307,7 @@ function renderLandmarks() {
   el('milestones').replaceChildren(...cards);
 }
 function selectRace(slug, focus = false) {
+  if (expanded) setExpanded(false);
   if (race) {
     stopPlayback();
     stopRunView();
@@ -363,6 +383,8 @@ function renderGallery() {
       selectRace(item.slug, true);
     };
     const photo = document.createElement('img');
+    photo.sizes = '(max-width:720px) 32vw, (min-width:1640px) 470px, 30vw';
+    photo.srcset = imageChoices(item.slug);
     photo.src = imagePath(item.slug);
     photo.alt = '';
     photo.loading = 'lazy';
@@ -394,7 +416,27 @@ function renderGallery() {
   });
   el('race-grid').replaceChildren(...cards);
 }
+function setExpanded(value) {
+  expanded = value;
+  document.body.classList.toggle('expanded-view', value);
+  const sizes = value ? '(min-width:1320px) 1244px, calc(100vw - 24px)' : sceneSizes;
+  el('scene-small').sizes = sizes;
+  el('scene').sizes = sizes;
+  el('expand-view').setAttribute('aria-expanded', String(value));
+  el('expand-label').textContent = value ? 'Exit expanded view' : 'Expand view';
+  el('expand-view').title = el('expand-label').textContent;
+  el('expand-icon').setAttribute('d', value ? 'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5' : 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
+  window.scrollTo({top:0,behavior:'instant'});
+  if (view === 'map') requestAnimationFrame(() => mode === 'run' ? map.showAll() : map.focusSegment());
+}
 function bindControls() {
+  el('expand-view').onclick = () => setExpanded(!expanded);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded && !el('film').open) {
+      setExpanded(false);
+      el('expand-view').focus({preventScroll:true});
+    }
+  });
   el('advance').onclick = () => startMoment(mode === 'cover' ? 0 : step + 1, mode === 'cover' ? !reduced.matches : playing);
   el('playback').onclick = () => {
     if (mode === 'recap') return startMoment(0, !reduced.matches);
