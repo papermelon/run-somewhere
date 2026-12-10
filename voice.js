@@ -72,8 +72,9 @@ export function playGuide(slug, cue, fallbackText = '') {
       timeout = setTimeout(() => { if (active === playback) stopGuide(); }, 60000);
     }
 
-    const expected = `assets/audio/${slug}/${cue}.mp3`;
-    if (row?.recording !== expected || !/^[a-z0-9-]+$/.test(slug) || !/^[a-z0-9-]+$/.test(cue)) {
+    const base = `assets/audio/${slug}/${cue}`;
+    const knownPath = row?.recording === base + '.mp3' || row?.recording === base + '-coach.mp3';
+    if (!knownPath || !/^[a-z0-9-]+$/.test(slug) || !/^[a-z0-9-]+$/.test(cue)) {
       speakOnDevice();
       return;
     }
