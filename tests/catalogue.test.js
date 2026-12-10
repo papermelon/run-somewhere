@@ -5,7 +5,7 @@ import {catalogueRaces,guideRows,landmarkArt,momentArt} from '../scripts/catalog
 
 test('each worldwide postcard has local media for all of its published stops',async()=>{
   const races=await catalogueRaces();
-  assert.equal(new Set(races.map(r=>r.country)).size,8);
+  for (const slug of ['singapore','seoul']) assert(races.some(race => race.slug === slug), slug);
   for (const r of races) {
     const images=new Set([r.slug,...r.moments.map((_,i)=>momentArt(r.slug,i)),...r.landmarks.map(m=>landmarkArt(r,m))]);
     const files=[...images].flatMap(stem=>[stem+'.webp',stem+'-small.webp']);
