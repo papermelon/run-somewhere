@@ -94,7 +94,7 @@ test('distance carries across outings on one race, excludes the gap, and unlocks
 test('weak, stale or implausible fixes and a long gap never add phantom distance',async()=>{
   await tracker.watchRun('kyoto',callbacks(),[]);
   fix(0);fix(1);fix(3);
-  fix(13,5,{coords:{speed:0}});
+  fix(10,5,{coords:{speed:0}});
   assert.equal(tracker.metersFor('kyoto'),0);
   fix(1000,1);fix(0);
   fix(600,2,{coords:{accuracy:85}});fix(100);
@@ -113,6 +113,16 @@ test('a hidden document releases GPS, drops its anchor and can resume on another
   await tracker.watchRun('gold-coast',callbacks(),[]);
   fix(50000);fix(50020);
   assert(Math.abs(tracker.metersFor('gold-coast')-20)<.1);
+});
+
+test('a short provider handoff counts plausible movement; a longer signal outage starts a new baseline',async()=>{
+  await tracker.watchRun('kyoto',callbacks(),[]);
+  fix(0);geoErrors.get(1)({code:2});fix(18,5);
+  assert(Math.abs(tracker.metersFor('kyoto')-18)<.1);
+  geoErrors.get(1)({code:3});fix(80,15);
+  assert(Math.abs(tracker.metersFor('kyoto')-18)<.1);
+  fix(100,5);
+  assert(Math.abs(tracker.metersFor('kyoto')-38)<.1);
 });
 
 test('only one tab and one race can track, even for competing start clicks',async()=>{

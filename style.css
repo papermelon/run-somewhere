@@ -243,3 +243,15 @@ footer { color: var(--muted); border-top: 1px solid var(--rule); min-height: 62p
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+#race-details { margin-top: 2px; }
+#race-details summary { display: inline-block; }
+#race-details summary::before { content:'+ '; }
+#race-details[open] summary::before { content:'− '; }
+#race-facts { display:grid; grid-template-columns:max-content 1fr; gap:5px 12px; margin:8px 0; font-size:14px; line-height:1.4; }
+#race-facts dt {color:var(--muted)}
+#race-facts dd {margin:0}
+#race-source {display:inline-block; color:var(--lime); font-size:13px; padding-block:7px}
+.frame[data-view=flyover] #art-label {max-width: min(420px,calc(100% - 22px)); line-height:1.35}
+@media(max-width:720px){#race-details{order:9}}
+#card[data-mode=preview] #back { padding-inline: 4px; border-color: transparent; color: var(--muted); font-size: 13px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }

@@ -97,13 +97,12 @@ function acceptPosition(run, position) {
     status(run, 'Waiting for a steady walking or running pace.');
     return;
   }
-  if (speed === 0) {
-    run.anchor = fix;
-    status(run, 'GPS connected. Walk or run with this page open.');
-    return;
-  }
   const previous = run.anchor;
-  if (!previous || timestamp - previous.timestamp > MAX_GAP_MS) {
+  // A short handoff between location providers can report "unavailable"
+  // between two accurate fixes. Preserve only a brief gap in that case.
+  const maxGap = run.interrupted ? 10000 : MAX_GAP_MS;
+  run.interrupted = false;
+  if (!previous || timestamp - previous.timestamp > maxGap) {
     run.anchor = fix;
     status(run, 'GPS connected. Walk or run with this page open.');
     return;
@@ -111,7 +110,11 @@ function acceptPosition(run, position) {
   const meters = distanceBetween(previous, fix);
   const seconds = (timestamp - previous.timestamp) / 1000;
   // Overlapping accuracy circles are poor evidence that the runner moved.
-  if (meters < Math.max(5, previous.accuracy + accuracy)) return;
+  const uncertainty = previous.accuracy + accuracy;
+  // Some devices report zero speed even while moving. Require stronger
+  // displacement in that case instead of ignoring a whole outing.
+  const threshold = speed === 0 ? Math.max(12, uncertainty * 2) : Math.max(5, uncertainty);
+  if (meters < threshold) return;
   if (meters / seconds > MAX_RUNNING_SPEED) {
     run.anchor = null;
     status(run, 'Reacquiring your position after a GPS jump.');
@@ -137,10 +140,10 @@ function acceptPosition(run, position) {
 
 function handleGpsError(run, error) {
   if (outing !== run) return;
-  run.anchor = null;
   if (error.code === 1) {
     end(run, 'Location access is off. Allow location for this site in your browser settings to track an outing.');
   } else {
+    run.interrupted = true;
     status(run, 'Waiting for a GPS signal. Move outdoors or end this outing and try again.');
   }
 }
@@ -153,7 +156,7 @@ export async function watchRun(slug, callbacks = {}, landmarks = []) {
   if (document.hidden) return notify('Open this page before starting an outing.');
   const run = {
     slug, callbacks, landmarks: [...landmarks].sort((a,b) => a.meters - b.meters),
-    anchor: null, total: 0, lastFixTime: 0,
+    anchor: null, total: 0, lastFixTime: 0, interrupted: false,
     onVisibility() {
       if (document.hidden) end(run, 'Outing paused while the page was hidden. Resume here to keep adding distance.');
     },

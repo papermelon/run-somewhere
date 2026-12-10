@@ -83,6 +83,7 @@ function setView(next, refit = false) {
   for (const id of ['landscape', 'map', 'flyover']) el(id).setAttribute('aria-pressed', String(id === next));
   el('runner').hidden = next !== 'landscape' || !['preview','run'].includes(mode);
   el('art-label').textContent = mapping ? 'Approximate course line' : flying ? 'Illustrated flyover' : 'Illustrated reconstruction';
+  if (flying && mode === 'run') el('art-label').textContent = 'Featured flyover · ' + race.section + ' (illustration). Course map shows your virtual progress.';
   el('frame').dataset.view = next;
   if (mapping && refit) mode === 'run' ? map.showAll() : map.focusSegment();
   paintPosition();
@@ -111,7 +112,11 @@ function paintPosition() {
   frame.style.setProperty('--flight-scale', (1.18 + progress * .13).toFixed(3));
   el('progress').style.setProperty('--line-progress', ((mode === 'cover' ? 0 : progress) * 100) + '%');
   if (view === 'map') map.setKm(km);
-  if (view === 'flyover') fly?.setProgress(progress);
+  if (view === 'flyover') {
+    const inSegment = km >= segment[0] && km <= segment.at(-1);
+    const flyProgress = mode === 'run' ? (inSegment ? (km - segment[0]) / (segment.at(-1) - segment[0]) : .5) : progress;
+    fly?.setProgress(flyProgress);
+  }
 }
 function stopPlayback() {
   cancelAnimationFrame(animation);
@@ -169,12 +174,13 @@ function renderStory() {
   el('playback').textContent = recap ? 'Replay ↺' : playing ? 'Pause' : 'Play';
   el('open-run').hidden = !cover && !recap;
   el('open-run').textContent = metersFor(race.slug) > 0 ? 'My virtual run' : 'Run where I am';
-  el('back').hidden = !run;
+  el('back').hidden = !run && !preview;
   el('gps-toggle').hidden = !run;
   el('distance').hidden = !run;
   el('run-progress').hidden = !run;
   el('progress').hidden = run;
   el('journal').hidden = !run;
+  el('race-details').hidden = !cover && !run;
   el('gps-status').hidden = !run;
   el('voice').hidden = recap;
   el('film-open').hidden = race.slug !== 'kyoto' || run;
@@ -300,6 +306,22 @@ function selectRace(slug, focus = false) {
   el('location').textContent = race.country + ' / ' + race.section;
   el('race').textContent = race.race;
   el('official').href = race.official_url;
+  el('race-source').href = race.official_url;
+  el('race-details').open = false;
+  const date = race.event_date ? new Date(race.event_date + 'T12:00:00Z') : null;
+  const facts = [
+    ['Next race', date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}) : ''],
+    ['Distance', '42.195 km'],
+    ['Course reference', race.course_edition || courses[race.slug].edition],
+    ['Start', race.start_place || race.landmarks[0].title],
+    ['Finish', race.finish_place || race.landmarks.at(-1).title]
+  ];
+  el('race-facts').replaceChildren(...facts.filter(([,value]) => value).flatMap(([label,value]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label;
+    dd.textContent = value;
+    return [dt, dd];
+  }));
   el('fly-scene').removeAttribute('src');
   el('guide-transcript').open = false;
   map = createCourseMap(el('map-panel'), race.slug);
@@ -383,7 +405,7 @@ function bindControls() {
   el('open-run').onclick = showRun;
   el('back').onclick = () => {
     stopRunView();
-    stopAudio();
+    stopPlayback();
     mode = 'cover';
     renderStory();
     setView(view, true);
