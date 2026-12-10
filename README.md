@@ -21,21 +21,17 @@ Try a stretch of an overseas marathon before booking the trip. Start with a 24-s
 
 Location is requested when you start GPS. Position fixes stay in memory. The app saves cumulative meters, favorites and your runner profile in this browser. Tracking pauses when the page is hidden. Clearing site data clears local progress. The course lines, images and landmark positions are reconstructions.
 
-## Builder Day provenance
+## How it works
 
-The first public Pages deployment served Kyoto alone. The live site was checked signed out before Hong Kong and Gold Coast were added. This repo began with an empty Git history and uses an independent Supabase Postgres project.
+Supabase Postgres serves the three postcards, their nine geolocated scenes, twelve distance milestones and twenty-four recorded guides. Each scene links its illustration and caption to a place and kilometer on the course. GitHub Pages hosts the web app and media.
 
-| Material | Origin and use |
-| --- | --- |
-| Existing runby.design work | The destination-preview idea and the Kyoto subject informed the entry. The only file redistributed intact is the unmodified `public/media/kyoto-2027/katsura-river.mp4`, published here as `assets/katsura-river.mp4` with the owner’s permission. Its SHA-256 is `f85719220b567e8088bfec83e337ffa346a5472359de7e6c8f569df1ce31a7c6`. The Kyoto elevation chart and film timing also derive from the numeric readouts accompanying the film in `progress.vtt`. The in-app credit page records the route, models, imagery, photographers, adaptations and licenses. [Film credits](https://papermelon.github.io/run-somewhere/credits.html) |
-| Thru | The supplied recordings informed the landscape, map, character continuity and progress interactions. All visible interface elements, the runner artwork and the brand mark were created for this web app. |
-| Built during the event | All app code, mobile layouts, GPS tracking and resume logic, map and flyover renderers, race selection, milestones, original prose, narration scripts, tests, database schema and seeds, and deployment workflow. The project uses GitHub Pages and reads the separate Supabase database at runtime. |
-| Illustrations and voice | New AI-illustrated cover, moment, landmark and aerial plates, with responsive renditions. Twenty-four prerecorded ElevenLabs guides use a stock voice and the original scripts in Postgres. The browser loads static audio when enabled. [Image briefs](docs/artwork.md) · [Narration and cultural sources](docs/guide-sources.md) |
-| Geographic data and route interpretation | Basemaps rendered from OpenFreeMap vector tiles using OpenMapTiles and © OpenStreetMap contributors. The full course lines use geographic anchors aligned with organizer maps and streets. [Route sources and accuracy](docs/route-accuracy.md). The aerial flight extrudes a selection of route-adjacent building footprints with approximate heights. Regeneration code lives in `scripts/maps.mjs` and `scripts/flight-buildings.mjs`. [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles](https://openmaptiles.org/) · [OSM attribution](https://www.openstreetmap.org/copyright) · [Gold Coast 2026 community map](https://goldcoastmarathon.com.au/wp-content/uploads/2026/06/GCM26-Community_Guide_Digital.pdf) |
+The course maps follow organizer references. The aerial view draws nearby buildings from OpenFreeMap and OpenMapTiles data, with attribution to OpenStreetMap contributors. [Route sources](docs/route-accuracy.md) · [Map attribution](https://www.openstreetmap.org/copyright)
+
+The Kyoto film is shown with permission. Its distance and elevation readouts synchronize the film and scrubber. [Film credits](https://papermelon.github.io/run-somewhere/credits.html) · [Elevation sources](docs/elevation-sources.md) · [Illustration briefs](docs/artwork.md) · [Audio guide sources](docs/guide-sources.md)
 
 ## Run locally
 
-1. Use a fresh Supabase project with the Data API enabled. Run the SQL files in `db/` in numeric order. The first migration creates and seeds one race and three moments. Later migrations add the other destinations, milestones and recorded-guide metadata. Migration 007 pins each moment to a course kilometer, place name and illustration, and aligns the Miami cue with the official 2026 turnaround.
+1. Use a fresh Supabase project with the Data API enabled. Run the SQL files in `db/` in numeric order to create the tables and load the race content.
 2. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for that project in your shell. Use its browser-publishable key. The app needs no password, service-role key or ElevenLabs key.
 3. Run `npm run build`, then `python3 -m http.server 8080 --directory dist`. Open `http://localhost:8080`. The static build uses Node 22 and its standard library. For GPS on a remote host, serve over HTTPS.
 4. Run `npm test` for the GPS regression suite. Install the optional development dependencies with `npm ci` to regenerate basemaps or run `node scripts/responsive-art.mjs`.
