@@ -148,4 +148,6 @@ Deep inside Hong Kong's Western Harbour Crossing ROAD TUNNEL below Victoria Harb
 
 ## World marathon postcards
 
-Each of the eight additional courses has three original travel illustrations aligned with its featured kilometers. They use a screenprinted palette of celadon, blue-green, ochre and burnt orange. The middle scene also serves as the race cover. Start and finish cards show the corresponding point on a map. [Course references](world-courses.md)
+The ten additional course records use 30 original illustrations, three at named positions on each route. Together with the first three postcards, the app has 39 geolocated preview scenes. They use a screenprinted palette of celadon, blue-green, ochre and burnt orange. The middle scene also serves as the race cover. Start and finish cards show the corresponding point on a map. [Course references](world-courses.md)
+
+Singapore’s three plates approach Marina Barrage from Marina East, cross the channel with the reservoir to the runner’s right, and arrive beside the grass-roofed building and the 34 km station. Seoul’s plates turn onto Jamsil Bridge, cross the open Han with Lotte World Tower ahead, and reach the right turn at Jamsil Station. The atlas uses the same course coordinates for each race’s **Featured stretch** flight and **Run this stretch** starting position.

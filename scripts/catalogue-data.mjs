@@ -19,6 +19,7 @@ export async function catalogueRaces() {
 export function geometry(race) {
   return {points:race.points,labels:race.labels,segment:race.moments.map(m=>m.course_km),
     source:race.source,edition:race.course_edition,city:race.city,terrain:race.terrain_note,
+    ...(race.replay ? {replay:race.replay} : {}),
     ...(race.field_note && race.field_source ? {field:{note:race.field_note,source:race.field_source}} : {})};
 }
 export function momentArt(slug,i) {return [slug+'-approach',slug,slug+'-exit'][i];}

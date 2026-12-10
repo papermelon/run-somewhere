@@ -383,6 +383,10 @@ function selectRace(slug, focus = false) {
   }
   const courseLink = el('course-source');
   courseLink.href = courses[race.slug].source;
+  el('tour-source').href = courseLink.href;
+  const replay = race.course_geometry?.replay;
+  el('tour-replay').hidden = !replay;
+  if (replay) el('tour-replay').href = replay;
   courseLink.textContent = (race.course_edition || courses[race.slug].edition) + ' · View course source ↗';
   el('film-open').textContent = race.course_geometry ? 'Fly the featured stretch ↗' : 'Open route flyover ↗';
   el('race-details').open = false;
