@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17211e"><title>Run Somewhere · Race postcards</title>
+<meta name="description" content="Try a stretch of an overseas marathon before you make the trip. An interactive illustrated race postcard.">
+<link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="mast"><a class="brand" href="./"><img src="./assets/mark.svg" alt="">Run Somewhere</a><span class="mast-end">Race postcards</span></header>
+<main id="postcard" aria-busy="true">
+<div id="status" role="status"><h1>Run Somewhere</h1><p>Opening your race postcard…</p></div>
+<article id="card" hidden>
+<div class="story">
+  <div class="destination"><span class="pin" aria-hidden="true">◎</span><span id="location"></span></div>
+  <h1 id="city"></h1>
+  <p class="race" id="race"></p>
+  <div class="copy" aria-live="polite" aria-atomic="true"><p class="kicker" id="chapter"></p><h2 id="moment"></h2><p class="description" id="caption"></p></div>
+  <div class="actions"><button class="primary" id="advance"></button><button class="secondary" id="playback" hidden></button><a class="primary" id="official" hidden>Official race details ↗</a></div>
+</div>
+<section class="viewer" aria-label="Interactive course postcard">
+  <div class="frame" id="frame">
+    <img id="scene" alt="" fetchpriority="high">
+    <div id="map-panel" hidden></div>
+    <div class="switch" role="group" aria-label="View"><button aria-pressed="true" id="landscape">Landscape</button><button aria-pressed="false" id="map">Course map</button></div>
+    <span id="art-label">Illustrated reconstruction</span>
+  </div>
+  <div class="course-bar"><div><span class="kicker">Course line</span><strong id="section-name"></strong></div><div id="progress"></div></div>
+</section>
+</article>
+<noscript><p>Enable JavaScript to load the interactive postcard. <a href="https://kyoto-marathon.com/en/info/course/">Read the official Kyoto course guide ↗</a></p></noscript>
+</main>
+<footer><span>Run Somewhere</span><span>Singapore Builder Day · 2026</span></footer>
+<script src="./app.js" type="module"></script></body></html>
