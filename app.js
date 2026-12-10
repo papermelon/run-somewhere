@@ -1,130 +1,445 @@
 import config from './config.js';
+import { courses } from './courses.js';
+import { createCourseMap } from './course-map.js';
+import { createFlyover } from './flyover.js';
+import { metersFor, saved, stopRun, toggleSaved, tracking, watchRun } from './tracker.js';
+import { guideText, playGuide, registerGuides, stopGuide } from './voice.js';
 
-const byId = (id) => document.getElementById(id);
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const raceSlug = new URL(location.href).searchParams.get('race') || 'kyoto';
+const el = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const FULL = 42195;
+const MOMENT_MS = 8000;
+const order = ['kyoto', 'hong-kong', 'gold-coast'];
+const titles = {kyoto:'Along the Katsura.', 'hong-kong':'Under the harbour.', 'gold-coast':'Beside the Pacific.'};
+let races = [];
 let race;
-let index = -1;
-let timer;
+let map;
+let fly;
+let mode = 'cover';
+let view = 'landscape';
+let step = 0;
+let elapsed = 0;
+let lastFrame = 0;
+let animation = 0;
+let lastPaint = 0;
 let playing = false;
-let mapVisible = false;
+let speaking = false;
+let voiceEnabled = false;
+let speechVersion = 0;
+let savedOnly = false;
+let startPending = false;
+let runMotion;
+let displayedMeters = 0;
 
-const mapShapes = {
-  kyoto: {
-    water: 'M-30 95 Q150 65 239 170 T380 320 T560 475',
-    route: 'M514 377 Q455 333 399 302 T292 214 Q269 181 254 165 L259 135 Q280 111 325 100',
-    bridge: 'M161 181 L238 108',
-    waterLabel: [170, 270, 'Katsura River'],
-    landmark: [102, 90, 'Togetsukyo'],
-    inland: [345, 83, 'Sagano'],
-    stops: [0.04, .52, .97]
+const imagePath = stem => './assets/' + stem + '.webp';
+const kmLabel = meters => meters === FULL ? '42.195' : (meters / 1000).toFixed(2);
+function currentLandmark(meters = metersFor(race.slug)) {
+  return race.landmarks.filter(mark => mark.meters <= meters).at(-1);
+}
+function stopAudio() {
+  speechVersion++;
+  speaking = false;
+  stopGuide();
+}
+function currentGuide() {
+  if (mode === 'run') {
+    const mark = currentLandmark();
+    return ['km-' + mark.meters, mark.guidance];
   }
-};
-
-function prepareMap() {
-  const shape = mapShapes[race.slug];
-  const label = ([x, y, name]) => `<text x="${x}" y="${y}">${name}</text>`;
-  byId('map-panel').innerHTML = `<svg viewBox="0 0 600 430" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematic of the ${race.section} course segment">
-  <defs><pattern id="roads" width="76" height="84" patternTransform="rotate(-16)" patternUnits="userSpaceOnUse"><rect width="76" height="84" fill="#d7d8b5"/><path d="M0 0H76V84 M0 41H76 M35 0V41 M48 41V84" fill="none" stroke="#eee6cb" stroke-width="5"/></pattern></defs>
-  <rect x="-900" y="-500" width="2400" height="1600" fill="url(#roads)"/>
-  <path d="M-10 52 Q78 116 130 198T245 326 Q292 394 345 450H-10Z" fill="#81947e"/>
-  <g fill="none" stroke="#acb697" stroke-width="2" opacity=".9"><path d="M-10 110Q49 125 96 206T234 377"/><path d="M-10 136Q40 142 78 221T209 394"/><path d="M-10 161Q26 170 60 237T185 408"/><path d="M-10 187Q11 194 42 254T158 419"/></g>
-  <path d="${shape.water}" fill="none" stroke="#498c92" stroke-width="58"/>
-  <path d="${shape.water}" fill="none" stroke="#8db9b9" stroke-width="42"/>
-  <path d="${shape.bridge}" fill="none" stroke="#646855" stroke-width="11"/><path d="${shape.bridge}" fill="none" stroke="#f4ebca" stroke-width="6"/>
-  <path d="${shape.route}" fill="none" stroke="#23392e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-  <path id="route" d="${shape.route}" fill="none" stroke="#ebfa9f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <g font-family="Georgia,serif" font-style="italic" font-size="19" fill="#263b32" stroke="#e3e1c4" stroke-width="4" paint-order="stroke">${label(shape.waterLabel)}${label(shape.landmark)}${label(shape.inland)}</g>
-  <g id="runner-pin"><circle r="17" fill="#203a30" stroke="#f4ffd6" stroke-width="2"/><g stroke="#edfbab" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="4" cy="-7" r="2" fill="#edfbab"/><path d="M-7 -1l4-4 5 2 4 4 4-1 M1 -3l-4 7 5 3-1 4 M-3 4l-4 5h-4"/></g></g>
-  </svg>`;
+  if (mode === 'preview') {
+    return ['moment-' + (step + 1), race.moments[step].caption];
+  }
+  return ['intro', race.introduction];
 }
-
-function positionRunner() {
-  const route = byId('route');
-  const fraction = mapShapes[race.slug].stops[Math.min(Math.max(index, 0), 2)];
-  const point = route.getPointAtLength(route.getTotalLength() * fraction);
-  byId('runner-pin').style.transform = `translate(${point.x}px,${point.y}px)`;
+function narrate() {
+  stopAudio();
+  if (!voiceEnabled || mode === 'recap') return;
+  const [key, words] = currentGuide();
+  const version = speechVersion;
+  speaking = true;
+  Promise.resolve(playGuide(race.slug, key, words)).catch(() => {}).finally(() => {
+    if (version === speechVersion) speaking = false;
+  });
 }
-
-function createStops() {
-  const buttons = race.moments.map((moment, i) => {
+function updateTranscript() {
+  const [key, words] = currentGuide();
+  el('transcript').textContent = guideText(race.slug, key, words) || words;
+  el('guide-transcript').hidden = mode === 'recap';
+}
+function setScene(stem, alt) {
+  if (el('scene').getAttribute('src') !== imagePath(stem)) el('scene').src = imagePath(stem);
+  el('scene').alt = alt;
+}
+function setView(next, refit = false) {
+  view = next;
+  const mapping = next === 'map', flying = next === 'flyover';
+  el('map-panel').hidden = !mapping;
+  el('scene').hidden = mapping || flying;
+  el('fly-scene').hidden = !flying;
+  el('fly-canvas').hidden = !flying;
+  if (flying && !fly) fly = createFlyover(el('fly-canvas'), race.slug);
+  if (flying && !el('fly-scene').getAttribute('src')) el('fly-scene').src = imagePath('fly-' + race.slug);
+  el('fly-scene').alt = 'Illustrated aerial reconstruction of ' + race.section;
+  for (const id of ['landscape', 'map', 'flyover']) el(id).setAttribute('aria-pressed', String(id === next));
+  el('runner').hidden = next !== 'landscape' || !['preview','run'].includes(mode);
+  el('art-label').textContent = mapping ? 'Approximate course line' : flying ? 'Illustrated flyover' : 'Illustrated reconstruction';
+  el('frame').dataset.view = next;
+  if (mapping && refit) mode === 'run' ? map.showAll() : map.focusSegment();
+  paintPosition();
+}
+function paintPosition() {
+  const segment = courses[race.slug].segment;
+  let km = segment[0], progress = 0;
+  if (mode === 'run') {
+    km = displayedMeters / 1000;
+    const here = currentLandmark(displayedMeters);
+    const next = race.landmarks.find(mark => mark.meters > displayedMeters);
+    progress = next ? (displayedMeters - here.meters) / (next.meters - here.meters) : 1;
+  } else if (mode === 'preview') {
+    const part = Math.min(elapsed / MOMENT_MS, 1);
+    km = segment[step] + ((segment[step + 1] ?? segment[step]) - segment[step]) * part;
+    progress = (step + part) / race.moments.length;
+  } else if (mode === 'recap') {
+    km = segment.at(-1);
+    progress = 1;
+  }
+  const frame = el('frame');
+  frame.style.setProperty('--runner-left', (19 + 53 * progress) + '%');
+  frame.style.setProperty('--pan', (55 + 20 * progress) + '%');
+  frame.style.setProperty('--flight-x', (-4 + 8 * progress) + '%');
+  frame.style.setProperty('--flight-y', (3 - 6 * progress) + '%');
+  frame.style.setProperty('--flight-scale', (1.18 + progress * .13).toFixed(3));
+  el('progress').style.setProperty('--line-progress', ((mode === 'cover' ? 0 : progress) * 100) + '%');
+  if (view === 'map') map.setKm(km);
+  if (view === 'flyover') fly?.setProgress(progress);
+}
+function stopPlayback() {
+  cancelAnimationFrame(animation);
+  playing = false;
+  el('frame').classList.remove('striding');
+  stopAudio();
+}
+function animate(now) {
+  if (!playing || mode !== 'preview') return;
+  elapsed = Math.min(MOMENT_MS, elapsed + Math.min(now - lastFrame, 250));
+  lastFrame = now;
+  if (now - lastPaint >= 80) {
+    lastPaint = now;
+    paintPosition();
+  }
+  if (elapsed >= MOMENT_MS && !speaking) {
+    startMoment(step + 1, true);
+    return;
+  }
+  animation = requestAnimationFrame(animate);
+}
+function startPlayback() {
+  playing = true;
+  lastFrame = performance.now();
+  el('playback').textContent = 'Pause';
+  el('frame').classList.add('striding');
+  animation = requestAnimationFrame(animate);
+}
+function startMoment(i, auto) {
+  stopPlayback();
+  step = i;
+  elapsed = 0;
+  mode = i >= race.moments.length ? 'recap' : 'preview';
+  renderStory();
+  if (mode === 'preview') {
+    narrate();
+    if (auto) startPlayback();
+  }
+}
+function renderStory() {
+  const cover = mode === 'cover', preview = mode === 'preview', recap = mode === 'recap', run = mode === 'run';
+  const mark = currentLandmark();
+  const moment = race.moments[step];
+  el('card').dataset.mode = mode;
+  el('chapter').textContent = cover ? 'Three moments on the course' : recap ? 'What to take away' : run ? 'Your virtual marathon' : 'Moment 0' + (step + 1) + ' / 03';
+  el('moment').textContent = cover ? titles[race.slug] : recap ? 'Race-day note' : run ? mark.title : moment.title;
+  el('caption').textContent = cover ? race.introduction : recap ? race.takeaway : run ? mark.guidance : moment.caption;
+  setScene(run ? mark.artwork : !preview || race.slug !== 'kyoto' ? race.slug : 'kyoto-run', run ? 'Illustration of ' + mark.title : race.artwork_alt);
+  if (preview && race.slug === 'kyoto') el('scene').alt = 'Side view of the river road beneath the Arashiyama hills, with Togetsukyo Bridge ahead.';
+  el('advance').hidden = recap || run;
+  el('advance').textContent = cover ? 'Start preview →' : step === 2 ? 'Race-day note →' : 'Next moment →';
+  el('official').hidden = !recap && !run;
+  el('official').className = run ? 'text-link' : 'primary';
+  el('playback').hidden = cover || run;
+  el('playback').textContent = recap ? 'Replay ↺' : playing ? 'Pause' : 'Play';
+  el('open-run').hidden = !cover && !recap;
+  el('open-run').textContent = metersFor(race.slug) > 0 ? 'My virtual run' : 'Run where I am';
+  el('back').hidden = !run;
+  el('gps-toggle').hidden = !run;
+  el('distance').hidden = !run;
+  el('run-progress').hidden = !run;
+  el('progress').hidden = run;
+  el('journal').hidden = !run;
+  el('gps-status').hidden = !run;
+  el('voice').hidden = recap;
+  el('film-open').hidden = race.slug !== 'kyoto' || run;
+  el('course-label').textContent = run ? 'Current landmark' : 'Course line';
+  el('section-name').textContent = run ? mark.title : race.section;
+  [...el('progress').children].forEach((button, i) => {
+    if (preview && i === step) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  updateTranscript();
+  if (run) updateRun(displayedMeters);
+  setView(view);
+}
+function stopRunView() {
+  if (tracking() === race?.slug) stopRun();
+  clearTimeout(runMotion);
+  el('frame').classList.remove('striding');
+}
+function updateRun(meters) {
+  const moved = meters > displayedMeters;
+  displayedMeters = meters;
+  el('meters').textContent = kmLabel(meters) + ' km';
+  el('run-fill').style.width = Math.min(meters / FULL * 100, 100) + '%';
+  const active = tracking() === race.slug;
+  el('gps-toggle').disabled = startPending || meters >= FULL;
+  el('gps-toggle').textContent = meters >= FULL ? 'Marathon complete' : active ? 'Stop GPS run' : meters > 0 ? 'Continue GPS run' : 'Start GPS run';
+  if (moved && active) {
+    el('frame').classList.add('striding');
+    clearTimeout(runMotion);
+    runMotion = setTimeout(() => el('frame').classList.remove('striding'), 4000);
+  }
+  paintPosition();
+}
+function showRun() {
+  stopPlayback();
+  mode = 'run';
+  displayedMeters = metersFor(race.slug);
+  el('gps-status').textContent = 'Run outdoors with this page visible. Each GPS kilometer adds to this marathon across outings. Only distance is saved on this device.';
+  renderStory();
+  renderLandmarks();
+  setView(view, true);
+  narrate();
+}
+async function toggleRun() {
+  if (tracking() === race.slug) {
+    stopRunView();
+    updateRun(metersFor(race.slug));
+    return;
+  }
+  if (startPending) return;
+  startPending = true;
+  const slug = race.slug;
+  const relevant = () => mode === 'run' && race.slug === slug;
+  updateRun(metersFor(slug));
+  try {
+    await watchRun(slug, {
+      onUpdate(meters) { if (relevant()) updateRun(meters); },
+      onStatus(message) {
+        if (!relevant()) return;
+        el('gps-status').textContent = message;
+        updateRun(metersFor(slug));
+      },
+      onLandmark() {
+        if (!relevant()) return;
+        renderStory();
+        renderLandmarks();
+        narrate();
+      }
+    }, race.landmarks);
+  } catch {
+    if (relevant()) el('gps-status').textContent = 'GPS could not start. Check location access in your browser, then try again.';
+  } finally {
+    startPending = false;
+    if (relevant()) updateRun(metersFor(slug));
+  }
+}
+function renderLandmarks() {
+  const meters = metersFor(race.slug);
+  const cards = race.landmarks.map(mark => {
+    const earned = mark.meters <= meters;
+    const article = document.createElement('article');
+    article.className = earned ? 'landmark earned' : 'landmark upcoming';
+    if (earned) {
+      const img = document.createElement('img');
+      img.src = imagePath(mark.artwork);
+      img.alt = '';
+      img.loading = 'lazy';
+      article.append(img);
+    }
+    const box = document.createElement('div');
+    const line = document.createElement('span');
+    line.className = 'kicker';
+    line.textContent = mark.meters === 0 ? 'Start line' : (mark.meters / 1000) + ' km' + (earned ? ' · Reached' : ' · Ahead');
+    const title = document.createElement('h3');
+    title.textContent = mark.title;
+    box.append(line, title);
+    if (earned) {
+      const words = document.createElement('p');
+      words.textContent = guideText(race.slug, 'km-' + mark.meters, mark.guidance);
+      box.append(words);
+    }
+    article.append(box);
+    return article;
+  });
+  el('milestones').replaceChildren(...cards);
+}
+function selectRace(slug, focus = false) {
+  if (race) {
+    stopPlayback();
+    stopRunView();
+    map.destroy();
+    fly?.destroy();
+    fly = undefined;
+  }
+  race = races.find(item => item.slug === slug) || races[0];
+  mode = 'cover';
+  view = 'landscape';
+  step = 0;
+  elapsed = 0;
+  displayedMeters = metersFor(race.slug);
+  document.title = race.race + ' · Run Somewhere';
+  el('city').textContent = race.city;
+  el('location').textContent = race.country + ' / ' + race.section;
+  el('race').textContent = race.race;
+  el('official').href = race.official_url;
+  el('fly-scene').removeAttribute('src');
+  el('guide-transcript').open = false;
+  map = createCourseMap(el('map-panel'), race.slug);
+  const stops = race.moments.map((moment, i) => {
     const button = document.createElement('button');
     button.className = 'step';
     button.setAttribute('aria-label', 'Moment ' + (i + 1) + ', ' + moment.title);
     const number = document.createElement('span');
-    number.textContent = String(i + 1);
+    number.textContent = i + 1;
     button.append(number);
-    button.onclick = () => go(i, false);
+    button.onclick = () => startMoment(i, false);
     return button;
   });
-  byId('progress').replaceChildren(...buttons);
+  el('progress').replaceChildren(...stops);
+  renderStory();
+  renderGallery();
+  if (focus) {
+    window.scrollTo({top: 0, behavior:'instant'});
+    el('city').focus({preventScroll:true});
+  }
 }
-
-function toggleMap(show) {
-  mapVisible = show;
-  byId('map-panel').hidden = !show;
-  byId('scene').hidden = show;
-  byId('map').setAttribute('aria-pressed', String(show));
-  byId('landscape').setAttribute('aria-pressed', String(!show));
-  byId('art-label').textContent = show ? 'Schematic · not to scale' : 'Illustrated reconstruction';
-  if (show) positionRunner();
-}
-
-function go(next, autoplay) {
-  clearTimeout(timer);
-  index = next;
-  const total = race.moments.length;
-  const cover = index < 0;
-  const done = index >= total;
-  playing = autoplay && !cover && !done;
-  const moment = race.moments[index];
-  byId('chapter').textContent = cover ? 'Three moments on the course' : done ? 'What to take away' : `Moment 0${index+1} / 0${total}`;
-  byId('moment').textContent = cover ? 'Try the approach.' : done ? 'Race-day note' : moment.title;
-  byId('caption').textContent = cover ? race.introduction : done ? race.takeaway : moment.caption;
-  const advance = byId('advance');
-  advance.textContent = cover ? 'Start preview →' : index === total - 1 ? 'Race-day note →' : 'Next moment →';
-  advance.hidden = done;
-  byId('official').hidden = !done;
-  byId('playback').hidden = cover;
-  byId('playback').textContent = done ? 'Replay ↺' : playing ? 'Pause' : 'Play';
-  byId('scene').style.setProperty('--zoom', [1, 1.08, 1.32, 1.12, 1][index+1]);
-  byId('scene').style.setProperty('--origin', ['50% 50%', '90% 75%', '40% 58%', '93% 54%', '50% 50%'][index+1]);
-  [...byId('progress').children].forEach((el, i) => {
-    if (index === i) el.setAttribute('aria-current', 'step');
-    else el.removeAttribute('aria-current');
+function renderGallery() {
+  const visible = races.filter(item => !savedOnly || saved(item.slug));
+  el('no-saved').hidden = visible.length > 0;
+  const cards = visible.map(item => {
+    const card = document.createElement('article');
+    card.className = 'race-card';
+    const link = document.createElement('a');
+    link.className = 'choose-link';
+    const url = new URL(location.href);
+    url.hash = '';
+    url.searchParams.set('race', item.slug);
+    link.href = url.href;
+    link.setAttribute('aria-label', 'Open ' + item.race + ' postcard');
+    link.onclick = evt => {
+      if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
+      evt.preventDefault();
+      history.pushState(null,'',link.href);
+      selectRace(item.slug, true);
+    };
+    const photo = document.createElement('img');
+    photo.src = imagePath(item.slug);
+    photo.alt = '';
+    photo.loading = 'lazy';
+    const text = document.createElement('div');
+    const country = document.createElement('span');
+    country.className = 'kicker';
+    country.textContent = item.country;
+    const title = document.createElement('h3');
+    title.textContent = item.city;
+    const subtitle = document.createElement('p');
+    subtitle.textContent = item.section + ' ↗';
+    text.append(country, title, subtitle);
+    link.append(photo, text);
+    const button = document.createElement('button');
+    button.className = 'save';
+    const reflect = () => {
+      const selected = saved(item.slug);
+      button.textContent = selected ? '✓ Saved' : '+ Save';
+      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-label', (selected ? 'Unsave ' : 'Save ') + item.race);
+    };
+    reflect();
+    button.onclick = () => {
+      toggleSaved(item.slug);
+      if (savedOnly) renderGallery(); else reflect();
+    };
+    card.append(link,button);
+    return card;
   });
-  if (mapVisible) positionRunner();
-  if (playing) timer = setTimeout(() => go(index + 1, true), 8000);
+  el('race-grid').replaceChildren(...cards);
 }
-
-async function openPostcard() {
+function bindControls() {
+  el('advance').onclick = () => startMoment(mode === 'cover' ? 0 : step + 1, mode === 'cover' ? !reduced.matches : playing);
+  el('playback').onclick = () => {
+    if (mode === 'recap') return startMoment(0, !reduced.matches);
+    if (playing) { stopPlayback(); el('playback').textContent = 'Play'; }
+    else { narrate(); startPlayback(); }
+  };
+  for (const id of ['landscape','map','flyover']) el(id).onclick = () => setView(id,true);
+  el('open-run').onclick = showRun;
+  el('back').onclick = () => {
+    stopRunView();
+    stopAudio();
+    mode = 'cover';
+    renderStory();
+    setView(view, true);
+  };
+  el('gps-toggle').onclick = toggleRun;
+  el('voice').onclick = () => {
+    voiceEnabled = !voiceEnabled;
+    el('voice').setAttribute('aria-pressed',String(voiceEnabled));
+    el('voice').textContent = voiceEnabled ? '◖ Audio guide on' : '◖ Audio guide off';
+    if (voiceEnabled) narrate(); else stopAudio();
+  };
+  el('film-open').onclick = () => {
+    if (playing) { stopPlayback(); el('playback').textContent = 'Play'; } else stopAudio();
+    const video = el('film-player');
+    if (!video.hasAttribute('src')) video.src = './assets/katsura-river.mp4';
+    el('film').showModal();
+    video.play().catch(() => {});
+  };
+  el('film-close').onclick = () => el('film').close();
+  el('film').onclose = () => el('film-player').pause();
+  el('saved-filter').onclick = () => {
+    savedOnly = !savedOnly;
+    el('saved-filter').setAttribute('aria-pressed', String(savedOnly));
+    el('saved-filter').textContent = savedOnly ? 'Show all races' : 'Saved races';
+    renderGallery();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    if (playing) { stopPlayback(); el('playback').textContent = 'Play'; }
+    else stopAudio();
+  });
+  window.addEventListener('popstate', () => {
+    const target = new URL(location.href).searchParams.get('race') || 'kyoto';
+    if (target !== race.slug) selectRace(target, true);
+  });
+}
+async function openApp() {
   const url = new URL('/rest/v1/postcards', config.url);
-  url.search = new URLSearchParams({slug: 'eq.' + raceSlug, select:'*,moments(position,title,caption)', 'moments.order':'position.asc'});
+  url.search = new URLSearchParams({
+    select:'*,moments(position,title,caption),landmarks(meters,title,guidance,artwork),guides(cue,transcript,recording)',
+    'moments.order':'position.asc', 'landmarks.order':'meters.asc'
+  });
   const response = await fetch(url, {headers:{apikey:config.key}, signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('Unavailable');
-  [race] = await response.json();
-  if (!race || !mapShapes[race.slug] || race.moments.length !== 3) throw Error('Missing postcard');
-  document.title = race.race + ' · Run Somewhere';
-  byId('city').textContent = race.city;
-  byId('location').textContent = race.country + ' / ' + race.section;
-  byId('race').textContent = race.race;
-  byId('scene').src = './assets/' + race.slug + '.webp';
-  byId('scene').alt = race.artwork_alt;
-  byId('section-name').textContent = race.section;
-  byId('official').href = race.official_url;
-  prepareMap();
-  createStops();
-  byId('landscape').onclick = () => toggleMap(false);
-  byId('map').onclick = () => toggleMap(true);
-  byId('advance').onclick = () => go(index + 1, index === -1 ? !reducedMotion.matches : playing);
-  byId('playback').onclick = () => index >= race.moments.length ? go(0, !reducedMotion.matches) : go(index, !playing);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) go(index, false); });
-  go(-1, false);
-  byId('status').hidden = true;
-  byId('card').hidden = false;
+  const rows = await response.json();
+  races = order.map(slug => rows.find(row => row.slug === slug)).filter(row => row?.moments.length === 3 && row.landmarks.length);
+  if (!races.length) throw Error('Missing postcards');
+  for (const item of races) registerGuides(item.slug, item.guides);
+  bindControls();
+  selectRace(new URL(location.href).searchParams.get('race') || 'kyoto');
+  el('status').hidden = true;
+  el('card').hidden = false;
+  el('races').hidden = false;
 }
-
-openPostcard().catch(() => {
-  byId('status').innerHTML = '<h1>Postcard unavailable</h1><p>The course could not be loaded.</p><button class="primary">Try again</button> <a href="./">Open Kyoto</a>';
-  byId('status').querySelector('button').onclick = () => location.reload();
-}).finally(() => byId('postcard').setAttribute('aria-busy','false'));
+openApp().catch(error => {
+  console.error('Postcard could not open', error.message);
+  el('status').innerHTML = '<h1>Postcard unavailable</h1><p>The course could not be loaded.</p><button class="primary">Try again</button>';
+  el('status').querySelector('button').onclick = () => location.reload();
+}).finally(() => el('postcard').setAttribute('aria-busy','false'));

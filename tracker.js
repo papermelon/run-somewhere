@@ -97,6 +97,11 @@ function acceptPosition(run, position) {
     status(run, 'Waiting for a steady walking or running pace.');
     return;
   }
+  if (speed === 0) {
+    run.anchor = fix;
+    status(run, 'GPS connected. Walk or run with this page open.');
+    return;
+  }
   const previous = run.anchor;
   if (!previous || timestamp - previous.timestamp > MAX_GAP_MS) {
     run.anchor = fix;

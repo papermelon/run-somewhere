@@ -1,34 +1,93 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17211e"><title>Run Somewhere · Race postcards</title>
-<meta name="description" content="Try a stretch of an overseas marathon before you make the trip. An interactive illustrated race postcard.">
-<link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17211e"><title>Run Somewhere · Race postcards</title>
+  <meta name="description" content="Preview an overseas marathon, then run its distance wherever you are. Illustrated race postcards with maps and local audio guides.">
+  <link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./course-map.css">
 </head>
 <body>
-<header class="mast"><a class="brand" href="./"><img src="./assets/mark.svg" alt="">Run Somewhere</a><span class="mast-end">Race postcards</span></header>
+<header class="mast">
+  <a class="brand" href="./"><img src="./assets/mark.svg" alt="">Run Somewhere</a>
+  <a class="mast-end" href="#races">Choose a marathon <span aria-hidden="true">↓</span></a>
+</header>
 <main id="postcard" aria-busy="true">
-<div id="status" role="status"><h1>Run Somewhere</h1><p>Opening your race postcard…</p></div>
-<article id="card" hidden>
-<div class="story">
-  <div class="destination"><span class="pin" aria-hidden="true">◎</span><span id="location"></span></div>
-  <h1 id="city"></h1>
-  <p class="race" id="race"></p>
-  <div class="copy" aria-live="polite" aria-atomic="true"><p class="kicker" id="chapter"></p><h2 id="moment"></h2><p class="description" id="caption"></p></div>
-  <div class="actions"><button class="primary" id="advance"></button><button class="secondary" id="playback" hidden></button><a class="primary" id="official" hidden>Official race details ↗</a></div>
-</div>
-<section class="viewer" aria-label="Interactive course postcard">
-  <div class="frame" id="frame">
-    <img id="scene" alt="" fetchpriority="high">
-    <div id="map-panel" hidden></div>
-    <div class="switch" role="group" aria-label="View"><button aria-pressed="true" id="landscape">Landscape</button><button aria-pressed="false" id="map">Course map</button></div>
-    <span id="art-label">Illustrated reconstruction</span>
-  </div>
-  <div class="course-bar"><div><span class="kicker">Course line</span><strong id="section-name"></strong></div><div id="progress"></div></div>
-</section>
-</article>
-<noscript><p>Enable JavaScript to load the interactive postcard. <a href="https://kyoto-marathon.com/en/info/course/">Read the official Kyoto course guide ↗</a></p></noscript>
+  <div id="status" role="status"><h1>Run Somewhere</h1><p>Opening your race postcard…</p></div>
+  <article id="card" hidden>
+    <div class="story">
+      <div class="destination"><span class="pin" aria-hidden="true">◎</span><span id="location"></span></div>
+      <h1 id="city" tabindex="-1"></h1><p class="race" id="race"></p>
+      <div class="copy" aria-live="polite" aria-atomic="true">
+        <p class="kicker" id="chapter"></p><h2 id="moment"></h2>
+        <p class="description" id="caption"></p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="advance">Start preview →</button>
+        <button class="secondary" id="playback" hidden>Pause</button>
+        <a class="primary" id="official" hidden>Official race details ↗</a>
+        <button class="secondary" id="open-run">Run where I am</button>
+        <button class="primary" id="gps-toggle" hidden>Start GPS run</button>
+        <button class="secondary" id="back" hidden>Back to postcard</button>
+      </div>
+      <div class="support-actions">
+        <button id="voice" aria-pressed="false"><span aria-hidden="true">◖</span> Audio guide off</button>
+        <button id="film-open" hidden>Watch course film ↗</button>
+      </div>
+      <details id="guide-transcript" hidden><summary>Read the audio guide</summary><p id="transcript"></p></details>
+      <p id="gps-status" class="gps-status" role="status" hidden></p>
+    </div>
+    <section class="viewer" aria-label="Interactive course postcard">
+      <div class="frame" id="frame">
+        <img id="scene" alt="" fetchpriority="high">
+        <img id="fly-scene" alt="" hidden>
+        <canvas id="fly-canvas" aria-hidden="true" hidden></canvas>
+        <div id="map-panel" hidden></div>
+        <div id="runner" aria-hidden="true" hidden>
+          <svg viewBox="0 0 72 88" fill="none">
+            <ellipse cx="35" cy="82" rx="19" ry="2.1" fill="#192c2c" opacity=".32"/>
+            <g class="runner-body" stroke-linecap="round" stroke-linejoin="round">
+              <g class="rear-leg" stroke="#614335" stroke-width="6"><path d="M33 50 22 63 12 62"/><path d="m11 62-5 1" stroke="#edeba6" stroke-width="4"/></g>
+              <g class="front-leg" stroke="#b97550" stroke-width="7"><path d="m33 49 11 13-5 15"/><path d="m39 77 7 1" stroke="#f7e69b" stroke-width="4"/></g>
+              <path d="m32 42-4 10 10 4 4-10" fill="#263a39"/><path d="m33 23 11 1-4 22-12-2z" fill="#d85c3d"/>
+              <path d="m34 25 8 1-1 6-8-2z" fill="#f4cc76"/>
+              <g class="runner-arm"><path d="m39 27 5 12 11-5" stroke="#704531" stroke-width="5.5"/></g>
+              <path d="m42 19-3 6" stroke="#b97550" stroke-width="5"/>
+              <path d="m39 12 10 1 2 7-4 4-7-3z" fill="#ba8158"/><path d="m37 12 2-4 8-1 4 4 6 2-19 2z" fill="#e7f0a1"/>
+            </g>
+          </svg>
+        </div>
+        <div class="switch" role="group" aria-label="View">
+          <button aria-pressed="true" id="landscape">Landscape</button><button aria-pressed="false" id="map">Course map</button><button aria-pressed="false" id="flyover">Flyover</button>
+        </div>
+        <span id="art-label">Illustrated reconstruction</span>
+      </div>
+      <div class="course-bar">
+        <div class="course-meta"><span class="kicker" id="course-label">Course line</span><strong id="section-name"></strong></div>
+        <div id="progress" role="group" aria-label="Preview moments"></div>
+        <div id="distance" hidden><strong id="meters">0.00 km</strong><span>of 42.195 km</span></div>
+      </div>
+      <div id="run-progress" hidden><div id="run-fill"></div></div>
+    </section>
+  </article>
+  <section id="journal" class="journal" aria-labelledby="journal-title" hidden>
+    <div class="section-head"><div><p class="kicker">Saved on this device</p><h2 id="journal-title">Your course landmarks</h2></div></div>
+    <div id="milestones" class="milestones"></div>
+  </section>
+  <section id="races" class="destinations" aria-labelledby="gallery-title" hidden>
+    <div class="section-head">
+      <div><p class="kicker">Race postcards</p><h2 id="gallery-title">Choose a marathon.</h2></div>
+      <button class="secondary" id="saved-filter" aria-pressed="false">Saved races</button>
+    </div>
+    <div class="race-grid" id="race-grid"></div>
+    <p id="no-saved" hidden>Save a marathon below its postcard to find it here.</p>
+  </section>
+  <noscript><p>Enable JavaScript to load the interactive postcard. <a href="https://kyoto-marathon.com/en/info/course/">Read the official Kyoto course guide ↗</a></p></noscript>
 </main>
 <footer><span>Run Somewhere</span><span>Singapore Builder Day · 2026</span></footer>
-<script src="./app.js" type="module"></script></body></html>
+<dialog id="film">
+  <div class="film-head"><h2>Along the Katsura River</h2><button class="secondary" id="film-close">Close</button></div>
+  <video controls playsinline preload="none" id="film-player" aria-label="Silent 28-second course reconstruction"></video>
+  <p>28 seconds · Course reconstruction <a href="./credits.html">Film credits ↗</a></p>
+</dialog>
+<script src="./app.js" type="module"></script>
+</body></html>

@@ -6,7 +6,11 @@ if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SUPABASE_URL ?? '') ||
   throw new Error('Set the project URL and its browser publishable key.');
 }
 await mkdir('dist', { recursive: true });
-for (const name of ['index.html', 'style.css', 'app.js', 'assets']) {
+const publicFiles = [
+  'index.html', 'credits.html', 'style.css', 'course-map.css', 'app.js',
+  'courses.js', 'course-map.js', 'flyover.js', 'tracker.js', 'voice.js', 'assets',
+];
+for (const name of publicFiles) {
   await cp(name, 'dist/' + name, { recursive: true });
 }
 await writeFile('dist/config.js', 'export default ' + JSON.stringify({

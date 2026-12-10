@@ -94,6 +94,8 @@ test('distance carries across outings on one race, excludes the gap, and unlocks
 test('weak, stale or implausible fixes and a long gap never add phantom distance',async()=>{
   await tracker.watchRun('kyoto',callbacks(),[]);
   fix(0);fix(1);fix(3);
+  fix(13,5,{coords:{speed:0}});
+  assert.equal(tracker.metersFor('kyoto'),0);
   fix(1000,1);fix(0);
   fix(600,2,{coords:{accuracy:85}});fix(100);
   fix(400,5,{timestampOffset:-40000});fix(105);
