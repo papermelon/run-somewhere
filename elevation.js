@@ -16,7 +16,7 @@ const profiles = {
     credit: '2026 organizer chart'
   },
   'gold-coast': {
-    start: 2.8, end: 6, bounds: [0, 12], ticks: [2.8,4.4,6], band: [1,10],
+    start: 6.8, end: 9, bounds: [0, 12], ticks: [6.8,7.8,9], band: [1,10],
     title: 'Coastal course terrain',
     note: 'The 2025 course ranged from 1 to 10 m over the full marathon.',
     source: 'https://goldcoastmarathon.com.au/wp-content/uploads/2025/03/GCM25-Course-Map.pdf#page=1',

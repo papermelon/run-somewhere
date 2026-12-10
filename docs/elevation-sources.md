@@ -14,7 +14,7 @@ The film time conversion records the first cue at each tenth-kilometer. Repeated
 
 The chart uses five values read from the official 2026 marathon altitude graph on printed page 39 (PDF page 41), rounded to the nearest 5 m. The approximate profile is 5, 0, −30, 0 and 15 m at km 32, 33, 34, 35 and 36 respectively. Underwater tunnel elevations refer to the road under Victoria Harbour. Interpolation between these readings represents the broad descent and climb. The organizer announced the 2027 route would remain the same. [2026 runner’s guide](https://resources.hkmarathon.com/file/SCHKM2026_Runner%27s%20Guide_Marathon_FINAL_v3.pdf#page=41) · [2027 organizer’s statement](https://www.hkmarathon.com/message-from-the-chairman/)
 
-## Gold Coast, km 2.8–6
+## Gold Coast, km 6.8–9
 
 The published 2025 marathon chart gives a minimum of 1 m and a maximum of 10 m for the entire 42.195 km. Its chart credits FindMyMarathon. Our range band shows this explicitly dated historical context, with a distance cursor for the Main Beach postcard. The band has no point-elevation readout. The event organizer characterizes the 2026 route as a flat coastal course. [2025 organizer map](https://goldcoastmarathon.com.au/wp-content/uploads/2025/03/GCM25-Course-Map.pdf#page=1) · [2026 courses](https://goldcoastmarathon.com.au/races-2/course-maps/)
 
