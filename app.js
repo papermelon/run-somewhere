@@ -200,8 +200,15 @@ function renderStory() {
   el('chapter').textContent = cover ? 'Three moments on the course' : recap ? 'What to take away' : run ? 'Your virtual marathon' : 'Moment 0' + (step + 1) + ' / 03';
   el('moment').textContent = cover ? titles[race.slug] : recap ? 'Race-day note' : run ? mark.title : moment.title;
   el('caption').textContent = cover ? race.introduction : recap ? race.takeaway : run ? mark.guidance : moment.caption;
-  setScene(run ? mark.artwork : !preview || race.slug !== 'kyoto' ? race.slug : 'kyoto-run', run ? 'Illustration of ' + mark.title : race.artwork_alt);
-  if (preview && race.slug === 'kyoto') el('scene').alt = 'Side view of the river road beneath the Arashiyama hills, with Togetsukyo Bridge ahead.';
+  if (run) {
+    setScene(mark.artwork, 'Illustration of ' + mark.title);
+  } else if (preview) {
+    const middle = {kyoto:'kyoto-run', 'hong-kong':'hong-kong-interior', 'gold-coast':'gold-coast'};
+    const plate = [race.slug+'-approach', middle[race.slug], race.slug+'-exit'][step];
+    setScene(plate, race.section + ' · ' + moment.title + '. ' + moment.caption);
+  } else {
+    setScene(race.slug,race.artwork_alt);
+  }
   el('advance').hidden = recap || run;
   el('advance').textContent = cover ? 'Start preview →' : step === 2 ? 'Race-day note →' : 'Next moment →';
   el('official').hidden = !recap && !run;

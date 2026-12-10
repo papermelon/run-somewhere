@@ -94,3 +94,53 @@ High OBLIQUE DRONE view over the Western Harbour Crossing between West Kowloon a
 High OBLIQUE DRONE view looking SOUTH along Australia's Gold Coast from above Main Beach, a long sweeping stripe of bright Pacific breakers on the LEFT, pale sandy beach and parallel beachside road down the CENTER toward the point of view, tall white apartment towers and an intricate gridded suburb on the RIGHT. Surfers Paradise towers including Q1 in the distance. Blue and turquoise printing inks, cream paper for breaking surf, long clear morning shadows, coral accents. A proper aerial perspective dozens of metres above rooftops, with people mere specks. Original detailed but simplified midcentury travel poster lithograph on grainy paper, three-quarter overhead visual, beautifully framed expansive landscape, geographic relationships legible. This is a standalone landscape with NO print, no text, no labels, no logos, no frame, no watermark, no route line. Ultra-wide landscape if possible. Clearly illustrated reconstruction.
 
 </details>
+
+## Postcard moment illustrations
+
+The built-in image generation tool produced the approach and departure scenes. Each 1080-pixel WebP has a 720-pixel mobile version. The public scene label identifies them as reconstructions. The sprite, camera movement and timing come from the app.
+
+### Shared art direction
+
+Original finely stippled midcentury railway travel-poster lithograph on warm paper; full bleed landscape aspect 3:2. Strong asymmetrical composition, layered ink, natural muted chromatic shadows. This image is a side-view environment for a virtual running scene: keep the bottom 20% of the image a clear continuous asphalt or hard-packed level road all the way across from left to right where a small runner will be composited at about 85% height. Landmarks belong in the middle and top of the picture. Absolutely no people, vehicles, lettering, legible signs, numbers, branding, captions, border, panels or typography.
+
+<details><summary>kyoto-approach.webp</summary>
+
+Find the river. Kyoto Marathon, winter morning on the east bank of the Katsura River downstream of Arashiyama. A quiet riverside Japanese road with dry tawny grasses on the FAR edge of the foreground lane, then gently rippled pale blue-green water, small terraced far shore, bare winter willow, hazy wooded foothills receding beneath soft peach sky. Compose the low river bend opening towards the LEFT, with the distant hills pulling the eye upstream. The bridge is still out of sight. No temples or cherry blossoms. Atmospheric early-morning cool ink blue, ochre and sage.
+
+</details>
+
+<details><summary>kyoto-exit.webp</summary>
+
+Turn toward Sagano. Late-winter morning where the Kyoto Marathon leaves the Katsura River and goes inland in western Kyoto. Cross-section view toward quiet low traditional plaster-and-timber Kyoto houses, dark grey tiled rooflines, a narrow lane heading into a residential neighborhood and the backdrop of wooded hills. Only a final wedge of blue river and pale winter grass is visible through an opening at far left. Foreground road remains horizontal and uncluttered; the eye turns inland towards the warm amber buildings. No torii gate, monumental pagoda, geisha, or crowds.
+
+</details>
+
+<details><summary>hong-kong-approach.webp</summary>
+
+Leave the daylight. Kowloon side of Hong Kong's Western Harbour Crossing. A distinctive 1990s broad urban highway road tunnel approach, low beige concrete roof over a dark square-ish portal toward the RIGHT, softly illuminated tunnel ceiling in the opening. Daylight from the LEFT reveals the sunken approach walls, ventilation structures, and the silhouettes of modern West Kowloon high-rises above the cutting. Clear side-on view with an ordinary flat horizontal running lane in foreground, no steep diagonal foreground. Quiet humid morning sky; warm stone, pale teal glass, blue-grey shadow. This is the entrance: one-third daylight road gives way to two-thirds dark concrete overhead.
+
+</details>
+
+<details><summary>hong-kong-exit.webp</summary>
+
+Climb to the island. Hong Kong Marathon, view from JUST OUTSIDE the Hong Kong Island end of the Western Harbour Crossing. Focus on emerging into bright morning light with almost the entire scene open above ground. Only a slim dark concrete roof lip at the extreme upper left; sunlit roadside concrete barriers in middle distance; tightly clustered pastel Sai Ying Pun apartment towers and slender residential high-rises sticking up in overlapping cream and jade ranks. The densely forested ridge of Hong Kong Island behind. Cropped warm amber daylight hitting the facades. Horizontal road foreground. This is a western Hong Kong Island urban expressway ramp, no Hong Kong tourist landmarks, no open harbour view.
+
+</details>
+
+<details><summary>gold-coast-approach.webp</summary>
+
+Pick up the beach road. Gold Coast Marathon on the Main Beach coast of Queensland in July, low rolling pale sand dunes with wiry spinifex grass behind the foreground paved road, small openings in the Australian coastal vegetation reveal three white combs of Pacific surf against rich turquoise water. A few pandanus and a Norfolk Island pine off to one side; the city skyline is barely discernible in far distance. A warm golden winter sunrise, long soft shadows, cobalt-trimmed breakers. Cross-section composition looking from the road towards the sand with a spacious sea horizon and a sunlit palette.
+
+</details>
+
+<details><summary>gold-coast-exit.webp</summary>
+
+Meet the skyline. Road just north of central Surfers Paradise, looking SOUTH past the beach dunes at a much closer Gold Coast skyline: thin modern coastal apartment towers in warm ivory and teal glass, the Q1's tapered spire among distant high rises, shaded pandanus palms, a line of low golden dune grass between the road and surf, a glimpse of beach and Pacific to the LEFT. Give the building silhouettes strong height and presence, distinct from the open coastal image. Morning Australian winter sun lights the tower faces, peach highlights and marine blue shadows; clear flat beach-road lane across foreground.
+
+</details>
+
+<details><summary>hong-kong-interior.webp</summary>
+
+Deep inside Hong Kong's Western Harbour Crossing ROAD TUNNEL below Victoria Harbour. A runner's eye as a SIDE-SCROLLING GAME BACKDROP, looking right across the empty carriageway at the long tiled tunnel WALL. The composition must give the side-on runner a flat continuous horizontal road in the lower fifth. The roof and the WALL occupy all the upper four fifths; absolutely no opening, no exterior, no skyline, no water, no light at the end, no people, no vehicles. A cinematic rhythmic sequence of small warm amber ceiling lamps, subtly mottled cream tiles in their pools of light, a cool grey utility conduit running horizontally along the wall, dark orange lower wall band. Gentle shallow recession, not a one-point vanishing point tunnel. Dramatic bands of warm ochre light over charcoal shadows, quietly tactile old ink, atmospheric and authentic, not futuristic.
+
+</details>
