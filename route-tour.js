@@ -25,7 +25,7 @@ export function createLocator(race) {
     label(mode, step, mark) {
       const preview = mode === 'preview', running = mode === 'run';
       const text = running ? mark.title : preview ? race.moments[step].place_name : race.section;
-      const distance = running ? fmt(mark.meters/1000) : preview ? fmt(race.moments[step].course_km) : fmt(first) + '–' + fmt(last);
+      const distance = running ? fmt((mark.courseMeters ?? mark.meters)/1000) : preview ? fmt(race.moments[step].course_km) : fmt(first) + '–' + fmt(last);
       byId('locator-place').textContent = text;
       byId('locator-km').textContent = 'Approx. km ' + distance;
       byId('map-key').textContent = 'Postcard · km ' + fmt(first) + '–' + fmt(last);
@@ -120,6 +120,8 @@ export function createRouteTour(race, onPosition) {
     if (reset) km=lo;
     range.min = lo; range.max = hi; range.step = '0.01';
     buttons.forEach((btn,i) => btn.setAttribute('aria-pressed',String(kinds[i]===kind)));
+    byId('run-stretch').hidden = kind !== 'section' && kind !== 'art';
+    byId('run-stretch').textContent = 'Run this stretch · ' + fmt(section.at(-1) - section[0]) + ' km';
     const aerialMap = kind === 'route' || kind === 'section';
     byId('flight-canvas').hidden = !aerialMap;
     byId('fly-canvas').hidden = byId('fly-scene').hidden = kind !== 'art';
@@ -158,7 +160,7 @@ export function createRouteTour(race, onPosition) {
     pause();
     for (const id of ['flight-canvas','fly-canvas','fly-scene','film-player']) byId(id).hidden=true;
   }
-  return { enter,leave,pause,getKm:()=>km,destroy() {
+  return { enter,leave,pause,feature() { choose(race.course_geometry ? 'section' : 'art',true); },getKm:()=>km,destroy() {
     leave(); video.onloadedmetadata=null; video.onended=null; video.onerror=null;
     video.removeAttribute('src'); video.load();
     elevation?.destroy(); flight?.destroy(); painting?.destroy();

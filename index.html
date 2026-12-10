@@ -61,6 +61,8 @@
       <details id="race-details" hidden>
         <summary>Race details</summary>
         <dl id="race-facts"></dl>
+        <a id="race-field" hidden></a>
+        <a id="course-source">View course source ↗</a>
         <a id="race-source">Official race details ↗</a>
       </details>
       <p id="gps-status" class="gps-status" role="status" hidden></p>
@@ -118,12 +120,13 @@
           <div id="tour-modes" role="group" aria-label="Flyover mode"></div>
           <div class="tour-caption"><strong id="tour-place"></strong><output id="tour-km" for="tour-scrub"></output></div>
           <div class="tour-transport"><button type="button" id="tour-play">Play</button><div><input type="range" id="tour-scrub" aria-label="Flyover course kilometer"><div class="range-ends"><span id="tour-start"></span><span id="tour-end"></span></div></div></div>
+          <button type="button" class="secondary" id="run-stretch" hidden>Run this stretch</button>
           <div id="tour-elevation"></div>
           <div class="tour-foot"><small id="flight-credit" hidden><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></small><a id="film-credit" href="./credits.html" hidden>Film sources ↗</a><button id="tour-map" type="button">See on course map ↗</button></div>
         </section>
         <div class="course-meta"><span class="kicker" id="course-label">Course line</span><strong id="section-name"></strong></div>
         <div id="progress" role="group" aria-label="Preview moments"></div>
-        <div id="distance" hidden><strong id="meters">0.00 km</strong><span>of 42.195 km</span></div>
+        <div id="distance" hidden><strong id="meters">0.00 km</strong><span id="run-goal">of 42.195 km</span></div>
       </div>
       <div id="run-progress" hidden><div id="run-fill"></div></div>
     </section>

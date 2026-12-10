@@ -23,7 +23,7 @@ function display(node, text) {
 
 // The runner's own GPS samples stay in tracker.js. This readout needs only the
 // earned marathon distance and the total at the start of the current outing.
-export function updateRunnerBadge(km, mode, slug, isTracking) {
+export function updateRunnerBadge(km, mode, slug, isTracking, totalLabel = 'Marathon total') {
   const runner = document.getElementById('runner');
   if (!runner) return;
   if (!bubble || bubble.parentElement !== runner) mount(runner);
@@ -37,7 +37,7 @@ export function updateRunnerBadge(km, mode, slug, isTracking) {
   if (bubble.hidden) return;
   const active = mode === 'run' && isTracking;
   const amount = active ? Math.max(0, meters - Math.round(outingStartKm * 1000)) : meters;
-  display(label, mode === 'preview' ? 'Course preview' : active ? 'This outing' : 'Marathon total');
+  display(label, mode === 'preview' ? 'Course preview' : active ? 'This outing' : totalLabel);
   const distance = active && amount < 1000 ? amount + ' m' :
     (amount === 42195 ? '42.195' : (amount / 1000).toFixed(mode === 'preview' ? 1 : 2)) + ' km';
   display(reading, distance);

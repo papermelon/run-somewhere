@@ -35,6 +35,21 @@ let expanded = false;
 let startPending = false;
 let runMotion;
 let displayedMeters = 0;
+let runCourse;
+
+function marathonRun(race) {
+  return {key:race.slug, start:0, length:FULL, marks:race.landmarks, stretch:false};
+}
+function featuredRun(race) {
+  const start = Math.round(race.moments[0].course_km * 1000);
+  const marks = race.moments.map((moment, index) => {
+    const courseMeters = Math.round(moment.course_km * 1000);
+    return {meters:courseMeters - start, courseMeters, title:moment.place_name,
+      guidance:moment.caption, artwork:moment.artwork, cue:'moment-' + (index + 1)};
+  });
+  const length = marks.at(-1).meters;
+  return {key:race.slug + ':section:' + start + '-' + (start + length), start, length, marks, stretch:true};
+}
 
 const imagePath = stem => './assets/' + stem + '.webp';
 const sceneSizes = '(max-width:720px) calc(100vw - 40px), (min-width:1640px) 960px, 62vw';
@@ -43,8 +58,8 @@ function imageChoices(stem) {
   return imagePath(stem + '-small') + ' 720w, ' + imagePath(stem) + ' ' + fullWidth + 'w';
 }
 const kmLabel = meters => meters === FULL ? '42.195' : (meters / 1000).toFixed(2);
-function currentLandmark(meters = metersFor(race.slug)) {
-  return race.landmarks.filter(mark => mark.meters <= meters).at(-1);
+function currentLandmark(meters = metersFor(runCourse.key)) {
+  return runCourse.marks.filter(mark => mark.meters <= meters).at(-1);
 }
 function stopAudio() {
   speechVersion++;
@@ -54,7 +69,7 @@ function stopAudio() {
 function currentGuide() {
   if (mode === 'run') {
     const mark = currentLandmark();
-    return ['km-' + mark.meters, mark.guidance];
+    return [mark.cue ?? 'km-' + mark.meters, mark.guidance];
   }
   if (mode === 'preview') {
     return ['moment-' + (step + 1), race.moments[step].caption];
@@ -121,9 +136,9 @@ function paintPosition() {
   const segment = race.moments.map(moment => moment.course_km);
   let km = segment[0], progress = 0;
   if (mode === 'run') {
-    km = displayedMeters / 1000;
+    km = (runCourse.start + displayedMeters) / 1000;
     const here = currentLandmark(displayedMeters);
-    const next = race.landmarks.find(mark => mark.meters > displayedMeters);
+    const next = runCourse.marks.find(mark => mark.meters > displayedMeters);
     progress = next ? (displayedMeters - here.meters) / (next.meters - here.meters) : 1;
   } else if (mode === 'preview') {
     const part = Math.min(elapsed / MOMENT_MS, 1);
@@ -135,7 +150,7 @@ function paintPosition() {
   }
   const frame = el('frame');
   frame.style.setProperty('--runner-left', (19 + 53 * progress) + '%');
-  updateRunnerBadge(km, mode, race.slug, tracking() === race.slug);
+  updateRunnerBadge(mode === 'run' ? displayedMeters / 1000 : km, mode, runCourse.key, tracking() === runCourse.key, runCourse.stretch ? 'Stretch total' : 'Marathon total');
   frame.style.setProperty('--pan', (55 + 20 * progress) + '%');
   frame.style.setProperty('--terrain-shift', (3.5 - 7 * progress) + '%');
   frame.style.setProperty('--flight-x', (-4 + 8 * progress) + '%');
@@ -145,11 +160,11 @@ function paintPosition() {
   if (view === 'map') {
     const virtualKm = mapOverride ?? km;
     const trackingPin = mode === 'run' && mapOverride === undefined;
-    map.setKm(virtualKm, trackingPin);
+    map.setKm(virtualKm, trackingPin, trackingPin ? runCourse.start / 1000 : 0);
     el('map-position').textContent = (trackingPin ? 'Your run' : 'Preview') + ' · km ' + Number(virtualKm.toFixed(2));
     el('map-earned').hidden = !trackingPin;
   }
-  if (view === 'landscape') locator.position(mode === 'run' ? currentLandmark(displayedMeters).meters/1000 : km);
+  if (view === 'landscape') locator.position(km);
 }
 function stopPlayback() {
   cancelAnimationFrame(animation);
@@ -196,8 +211,8 @@ function renderStory() {
   const mark = currentLandmark();
   const moment = race.moments[step];
   el('card').dataset.mode = mode;
-  el('view-heading').textContent = race.city + ' · ' + (run ? 'Virtual marathon' : preview ? 'Course preview' : recap ? 'Race-day note' : 'Race postcard');
-  el('chapter').textContent = cover ? 'Three moments on the course' : recap ? 'What to take away' : run ? 'Your virtual marathon' : 'Moment 0' + (step + 1) + ' / 03';
+  el('view-heading').textContent = race.city + ' · ' + (run ? (runCourse.stretch ? 'Featured stretch' : 'Virtual marathon') : preview ? 'Course preview' : recap ? 'Race-day note' : 'Race postcard');
+  el('chapter').textContent = cover ? 'Three moments on the course' : recap ? 'What to take away' : run ? (runCourse.stretch ? race.section : 'Your virtual marathon') : 'Moment 0' + (step + 1) + ' / 03';
   el('moment').textContent = cover ? (titles[race.slug] ?? race.section) : recap ? 'Race-day note' : run ? mark.title : moment.title;
   el('caption').textContent = cover ? race.introduction : recap ? race.takeaway : run ? mark.guidance : moment.caption;
   if (run) {
@@ -226,7 +241,7 @@ function renderStory() {
   el('gps-status').hidden = !run;
   el('voice').hidden = recap;
 
-  const nextLandmark = race.landmarks.find(item => item.meters > displayedMeters);
+  const nextLandmark = runCourse.marks.find(item => item.meters > displayedMeters);
   el('course-label').textContent = run ? nextLandmark ? 'Next at ' + nextLandmark.meters / 1000 + ' km' : 'Finish line' : 'Postcard section';
   el('section-name').textContent = run ? (nextLandmark || mark).title : race.section;
   [...el('progress').children].forEach((button, i) => {
@@ -238,7 +253,7 @@ function renderStory() {
   setView(view);
 }
 function stopRunView() {
-  if (tracking() === race?.slug) stopRun();
+  if (tracking() === runCourse?.key) stopRun();
   clearTimeout(runMotion);
   el('frame').classList.remove('striding');
 }
@@ -246,10 +261,11 @@ function updateRun(meters) {
   const moved = meters > displayedMeters;
   displayedMeters = meters;
   el('meters').textContent = kmLabel(meters) + ' km';
-  el('run-fill').style.width = Math.min(meters / FULL * 100, 100) + '%';
-  const active = tracking() === race.slug;
-  el('gps-toggle').disabled = startPending || meters >= FULL;
-  el('gps-toggle').textContent = meters >= FULL ? 'Marathon complete' : active ? 'Stop GPS run' : meters > 0 ? 'Continue GPS run' : 'Start GPS run';
+  el('run-goal').textContent = 'of ' + (runCourse.length / 1000) + ' km';
+  el('run-fill').style.width = Math.min(meters / runCourse.length * 100, 100) + '%';
+  const active = tracking() === runCourse.key;
+  el('gps-toggle').disabled = startPending || meters >= runCourse.length;
+  el('gps-toggle').textContent = meters >= runCourse.length ? (runCourse.stretch ? 'Stretch complete' : 'Marathon complete') : active ? 'Stop GPS run' : meters > 0 ? 'Continue GPS run' : 'Start GPS run';
   if (moved && active) {
     el('frame').classList.add('striding');
     clearTimeout(runMotion);
@@ -257,27 +273,30 @@ function updateRun(meters) {
   }
   paintPosition();
 }
-function showRun() {
+function showRun(course) {
+  stopRunView();
   stopPlayback();
   if (view === 'flyover') setView('landscape');
+  runCourse = course;
   mode = 'run';
-  displayedMeters = metersFor(race.slug);
-  el('gps-status').textContent = 'Run outdoors with this page visible. Each GPS kilometer adds to this marathon across outings. Only distance is saved on this device.';
+  displayedMeters = Math.min(course.length, metersFor(course.key));
+  el('gps-status').textContent = course.stretch ? 'Start outdoors wherever you are. Each meter you cover moves you along this stretch. You can finish it across outings on this device.' : 'Run outdoors with this page visible. Each GPS kilometer adds to this marathon across outings. Only distance is saved on this device.';
   renderStory();
   renderLandmarks();
   setView(view, true);
   narrate();
 }
 async function toggleRun() {
-  if (tracking() === race.slug) {
+  if (tracking() === runCourse.key) {
     stopRunView();
-    updateRun(metersFor(race.slug));
+    updateRun(metersFor(runCourse.key));
     return;
   }
   if (startPending) return;
   startPending = true;
-  const slug = race.slug;
-  const relevant = () => mode === 'run' && race.slug === slug;
+  const course = runCourse;
+  const slug = course.key;
+  const relevant = () => mode === 'run' && runCourse === course;
   updateRun(metersFor(slug));
   try {
     await watchRun(slug, {
@@ -293,7 +312,7 @@ async function toggleRun() {
         renderLandmarks();
         narrate();
       }
-    }, race.landmarks);
+    }, course.marks, course.length);
   } catch {
     if (relevant()) el('gps-status').textContent = 'GPS could not start. Check location access in your browser, then try again.';
   } finally {
@@ -302,8 +321,8 @@ async function toggleRun() {
   }
 }
 function renderLandmarks() {
-  const meters = metersFor(race.slug);
-  const cards = race.landmarks.map(mark => {
+  const meters = metersFor(runCourse.key);
+  const cards = runCourse.marks.map(mark => {
     const earned = mark.meters <= meters;
     const article = document.createElement('article');
     article.className = earned ? 'landmark earned' : 'landmark upcoming';
@@ -325,7 +344,7 @@ function renderLandmarks() {
     box.append(line, title);
     if (earned) {
       const words = document.createElement('p');
-      words.textContent = guideText(race.slug, 'km-' + mark.meters, mark.guidance);
+      words.textContent = guideText(race.slug, mark.cue ?? 'km-' + mark.meters, mark.guidance);
       box.append(words);
     }
     article.append(box);
@@ -344,6 +363,7 @@ function selectRace(slug, focus = false) {
     mapOverride = undefined;
   }
   race = races.find(item => item.slug === slug) || races[0];
+  runCourse = marathonRun(race);
   mode = 'cover';
   view = 'landscape';
   step = 0;
@@ -355,6 +375,16 @@ function selectRace(slug, focus = false) {
   el('race').textContent = race.race;
   el('official').href = race.official_url;
   el('race-source').href = race.official_url;
+  const field = race.course_geometry?.field;
+  el('race-field').hidden = !field;
+  if (field) {
+    el('race-field').href = field.source;
+    el('race-field').textContent = field.note + ' ↗';
+  }
+  const courseLink = el('course-source');
+  courseLink.href = courses[race.slug].source;
+  courseLink.textContent = (race.course_edition || courses[race.slug].edition) + ' · View course source ↗';
+  el('film-open').textContent = race.course_geometry ? 'Fly the featured stretch ↗' : 'Open route flyover ↗';
   el('race-details').open = false;
   const date = race.event_date ? new Date(race.event_date + 'T12:00:00Z') : null;
   const facts = [
@@ -423,12 +453,16 @@ function renderGallery() {
     const text = document.createElement('div');
     const country = document.createElement('span');
     country.className = 'kicker';
-    country.textContent = item.country;
+    country.textContent = [item.city === item.country ? '' : item.city,item.country].filter(Boolean).join(' · ');
     const title = document.createElement('h3');
-    title.textContent = item.city;
+    title.textContent = item.race;
     const subtitle = document.createElement('p');
     subtitle.textContent = item.section + ' ↗';
-    text.append(country, title, subtitle);
+    const edition = document.createElement('small');
+    edition.className = 'race-edition';
+    const year = (item.course_edition || courses[item.slug].edition).match(/\d{4}/)?.[0];
+    edition.textContent = (year ? year + ' course · ' : '') + 'km ' + item.moments[0].course_km + '–' + item.moments.at(-1).course_km;
+    text.append(country, title, subtitle, edition);
     link.append(photo, text);
     const button = document.createElement('button');
     button.className = 'save';
@@ -476,10 +510,16 @@ function bindControls() {
     else { if (view === 'flyover') setView('landscape'); narrate(); startPlayback(); }
   };
   for (const id of ['landscape','map','flyover']) el(id).onclick = () => setView(id,true);
-  el('open-run').onclick = showRun;
+  el('open-run').onclick = () => showRun(marathonRun(race));
+  el('run-stretch').onclick = () => {
+    if (expanded) setExpanded(false);
+    showRun(featuredRun(race));
+    el('gps-toggle').focus();
+  };
   el('back').onclick = () => {
     stopRunView();
     stopPlayback();
+    runCourse = marathonRun(race);
     mode = 'cover';
     renderStory();
     setView(view, true);
@@ -493,6 +533,7 @@ function bindControls() {
   };
   el('film-open').onclick = () => {
     setView('flyover',true);
+    if (race.course_geometry) tour.feature();
     el('flyover').focus({preventScroll:true});
     requestAnimationFrame(() => el('frame').scrollIntoView({block:'start',behavior:'instant'}));
   };
@@ -521,8 +562,16 @@ function bindControls() {
     const target = new URL(location.href).searchParams.get('race') || 'kyoto';
     if (target !== race.slug) selectRace(target, true);
     const targetView = new URL(location.href).searchParams.get('view');
-    setView(['map','flyover'].includes(targetView) ? targetView : 'landscape',true);
+    openView(targetView);
   });
+}
+function openView(target) {
+  if (target === 'stretch') {
+    setView('flyover',true);
+    tour.feature();
+  } else {
+    setView(['map','flyover'].includes(target) ? target : 'landscape',true);
+  }
 }
 async function openApp() {
   const url = new URL('/rest/v1/postcards', config.url);
@@ -551,7 +600,7 @@ async function openApp() {
   el('card').hidden = false;
   el('races').hidden = false;
   const initial = new URL(location.href).searchParams.get('view');
-  if (['map','flyover'].includes(initial)) setView(initial,true);
+  if (initial) openView(initial);
 }
 setupProfile(() => races, () => {
   tour?.pause();

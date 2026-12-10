@@ -109,13 +109,14 @@ export function createCourseMap(container, slug, segment = courses[slug].segment
     }
   }
 
-  function setKm(value, earned = false) {
+  function setKm(value, earned = false, startKm = 0) {
     km = clamp(Number(value) || 0, 0, 42.195);
     const xy = pointAt(points, km);
     select(".geo-earned").setAttribute(
       "d",
       pathThrough([
-        ...points.filter((p) => p[0] < km).map((p) => p.slice(1)),
+        pointAt(points, startKm),
+        ...points.filter((p) => p[0] > startKm && p[0] < km).map((p) => p.slice(1)),
         xy,
       ]),
     );

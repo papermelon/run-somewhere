@@ -122,7 +122,7 @@ function acceptPosition(run, position) {
   }
   run.anchor = fix;
   const before = run.total;
-  const after = Math.min(FINISH_METERS, before + meters);
+  const after = Math.min(run.finish, before + meters);
   try {
     localStorage.setItem(key(run.slug, 'meters'), String(after));
   } catch {
@@ -134,7 +134,7 @@ function acceptPosition(run, position) {
   for (const landmark of run.landmarks) {
     if (landmark.meters > before && landmark.meters <= after) run.callbacks.onLandmark?.(landmark);
   }
-  if (after >= FINISH_METERS) end(run, 'Marathon complete. All 42.195 km are saved on this device.');
+  if (after >= run.finish) end(run, run.finish === FINISH_METERS ? 'Marathon complete. All 42.195 km are saved on this device.' : 'Stretch complete. Your distance is saved on this device.');
   else status(run, 'Tracking your outing. Keep this page open.');
 }
 
@@ -148,14 +148,14 @@ function handleGpsError(run, error) {
   }
 }
 
-export async function watchRun(slug, callbacks = {}, landmarks = []) {
+export async function watchRun(slug, callbacks = {}, landmarks = [], finish = FINISH_METERS) {
   const notify = message => { callbacks.onStatus?.(message); return false; };
   if (outing) return notify('An outing is already open. End it before starting another.');
   if (!navigator.geolocation) return notify('This browser cannot access GPS. Open the secure site in a location-enabled browser.');
   if (!navigator.locks?.request) return notify('GPS tracking needs a browser with Web Locks. Try a current version of Safari, Chrome or Firefox.');
   if (document.hidden) return notify('Open this page before starting an outing.');
   const run = {
-    slug, callbacks, landmarks: [...landmarks].sort((a,b) => a.meters - b.meters),
+    slug, callbacks, finish, landmarks: [...landmarks].sort((a,b) => a.meters - b.meters),
     anchor: null, total: 0, lastFixTime: 0, interrupted: false,
     onVisibility() {
       if (document.hidden) end(run, 'Outing paused while the page was hidden. Resume here to keep adding distance.');
@@ -172,8 +172,8 @@ export async function watchRun(slug, callbacks = {}, landmarks = []) {
         return resolveStarted(false);
       }
       run.total = metersFor(slug);
-      if (run.total >= FINISH_METERS) {
-        end(run, 'This marathon is complete on this device.');
+      if (run.total >= run.finish) {
+        end(run, 'This run is complete on this device.');
         return resolveStarted(false);
       }
       try {

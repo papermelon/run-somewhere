@@ -326,3 +326,8 @@ footer { color: var(--muted); border-top: 1px solid var(--rule); min-height: 62p
 .catalogue-tools select{color:var(--cream,#f6f3df);background:var(--surface);border:1px solid var(--rule);border-radius:6px;min-height:40px;padding:7px 26px 7px 10px;max-width:100%;font:inherit}
 #race-count{margin-left:auto}
 @media(max-width:425px){.catalogue-tools{gap:7px}.catalogue-tools label{font-size:10px}.catalogue-tools select{padding-right:12px}.catalogue-tools #race-count{font-size:10px}}
+
+.race-card .race-edition { display:block; margin-top:5px; color:var(--muted); font-size:12px; }
+.race-card h3 { font-size:clamp(19px,2vw,32px); line-height:1.1; overflow-wrap:break-word; }
+#course-source { display:block; margin:8px 0; }
+#run-stretch { margin:8px 0; }

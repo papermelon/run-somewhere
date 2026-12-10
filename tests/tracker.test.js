@@ -180,3 +180,16 @@ test('saved race toggles persist and stay independent between marathons',()=>{
   assert.equal(tracker.toggleSaved('hong-kong'),false);
   assert.equal(storage.size,0);
 });
+
+test('a featured stretch saves real distance separately and stops at its own finish',async()=>{
+  const key='seoul:section:37500-40000';
+  storage.set('run-somewhere:v1:seoul:meters','850');
+  storage.set('run-somewhere:v1:'+key+':meters','2485');
+  await tracker.watchRun(key,callbacks(),[{meters:2500,title:'Jamsil Station'}],2500);
+  fix(0);fix(25);
+  assert.equal(tracker.metersFor(key),2500);
+  assert.equal(tracker.metersFor('seoul'),850);
+  assert.deepEqual(landmarks,['Jamsil Station']);
+  assert.equal(tracker.tracking(),null);
+  assert.match(statuses.at(-1),/Stretch complete/);
+});
