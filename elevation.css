@@ -1,0 +1,25 @@
+.elevation-profile{--ep-muted:#bcc6b7;--ep-rule:#526051;background:#203029;color:#edf0df;padding:15px clamp(12px,2vw,23px) 14px;text-align:left;min-width:0}
+.elevation-profile [hidden]{display:none!important}
+.ep-head,.ep-source{display:flex;align-items:baseline;justify-content:space-between;column-gap:12px;flex-wrap:wrap}
+.ep-head h3{margin:0;font:500 clamp(17px,1.6vw,21px)/1.2 Georgia,serif;letter-spacing:-.02em;color:#f4f3e7}
+.ep-reading,.ep-y,.ep-axis,.ep-source a{font:11px/1.3 var(--mono,ui-monospace,monospace)}
+.ep-reading{color:#e7f5a4;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ep-grid{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:54px 18px;column-gap:7px;margin:10px 0 4px}
+.ep-y,.ep-axis,.ep-plot{position:relative;min-width:0}
+.ep-y span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap;color:var(--ep-muted)}
+.ep-axis{grid-column:2;color:var(--ep-muted);margin-top:3px}
+.ep-tick{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:10px}
+.ep-tick.first{transform:none}.ep-tick.last{transform:translateX(-100%)}
+.ep-plot{border-bottom:1px solid var(--ep-rule);background:repeating-linear-gradient(to top,transparent 0,transparent calc(50% - 1px),#a9b89b30 calc(50% - 1px),#a9b89b30 50%)}
+.ep-plot svg{width:100%;height:100%;display:block}
+.ep-fill{fill:#aabb6940}.ep-line{fill:none;stroke:#d9ed98;stroke-width:2}
+.ep-band{fill:#aabb6940;stroke:#b8cf87;stroke-width:1;vector-effect:non-scaling-stroke}
+.ep-zero{stroke:#b5c8c5;stroke-width:1;stroke-dasharray:4 4}
+.ep-cursor,.ep-dot{position:absolute;pointer-events:none}
+.ep-cursor{top:0;bottom:0;width:1px;background:#ffbe91;transform:translateX(-50%)}
+.ep-dot{width:9px;height:9px;border:2px solid #fff6d5;border-radius:50%;background:#f1976b;transform:translate(-50%,-50%)}
+.ep-plot .ep-seek{display:block;box-sizing:border-box;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.ep-plot:has(.ep-seek:focus-visible){outline:2px solid #ffe2a0;outline-offset:3px}
+.ep-source p{color:#d0d8c9;font:13px/1.4 system-ui,sans-serif;margin:0}
+.ep-source a{display:inline-flex;align-items:center;min-height:28px;color:#dae5b6;text-underline-offset:3px}
+@media(max-width:480px){.elevation-profile{padding:12px}.ep-head{row-gap:3px}.ep-head h3{font-size:17px}.ep-grid{grid-template-columns:32px minmax(0,1fr);grid-template-rows:47px 17px}.ep-source p{font-size:12px}.ep-source a{min-height:26px}}
