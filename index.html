@@ -25,12 +25,15 @@
       document.head.append(hint);
     }
   </script>
-  <link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./course-map.css">
+  <link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./course-map.css"><link rel="stylesheet" href="./profile.css">
 </head>
 <body>
 <header class="mast">
   <a class="brand" href="./"><img src="./assets/mark.svg" alt="">Run Somewhere</a>
-  <a class="mast-end" href="#races">Choose a marathon <span aria-hidden="true">↓</span></a>
+  <nav class="profile-nav" aria-label="Main">
+    <a class="mast-end" href="#races" aria-label="Choose a marathon"><span class="profile-wide-races">Choose a marathon</span><span class="profile-short-races">Marathons</span><span aria-hidden="true">↓</span></a>
+    <button id="profile-open" class="profile-entry" type="button" aria-label="Open runner profile" aria-haspopup="dialog"><span id="profile-nav-portrait" aria-hidden="true"></span><span id="profile-nav-name">Runner profile</span></button>
+  </nav>
 </header>
 <main id="postcard" aria-busy="true">
   <div id="status" role="status"><h1>Run Somewhere</h1><p>Opening your race postcard…</p></div>
@@ -64,7 +67,7 @@
     </div>
     <section class="viewer" aria-label="Interactive course postcard">
       <div class="view-tools">
-        <div class="view-heading"><img src="./assets/mark.svg" alt=""><div><span class="kicker">Run Somewhere</span><strong id="view-heading"></strong></div></div>
+        <div class="view-heading"><button id="profile-stage-open" class="profile-stage-entry" type="button" aria-label="Open runner profile" aria-haspopup="dialog"><span id="profile-stage-portrait" aria-hidden="true"></span></button><div><span class="kicker">Run Somewhere</span><strong id="view-heading"></strong></div></div>
         <button id="expand-view" aria-expanded="false" aria-controls="card" title="Expand view">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="expand-icon" d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
           <span id="expand-label">Expand view</span>
@@ -82,13 +85,16 @@
           <svg viewBox="0 0 72 88" fill="none">
             <ellipse cx="35" cy="82" rx="19" ry="2.1" fill="#192c2c" opacity=".32"/>
             <g class="runner-body" stroke-linecap="round" stroke-linejoin="round">
-              <g class="rear-leg" stroke="#614335" stroke-width="6"><path d="M33 50 22 63 12 62"/><path d="m11 62-5 1" stroke="#edeba6" stroke-width="4"/></g>
-              <g class="front-leg" stroke="#b97550" stroke-width="7"><path d="m33 49 11 13-5 15"/><path d="m39 77 7 1" stroke="#f7e69b" stroke-width="4"/></g>
-              <path d="m32 42-4 10 10 4 4-10" fill="#263a39"/><path d="m33 23 11 1-4 22-12-2z" fill="#d85c3d"/>
-              <path d="m34 25 8 1-1 6-8-2z" fill="#f4cc76"/>
-              <g class="runner-arm"><path d="m39 27 5 12 11-5" stroke="#704531" stroke-width="5.5"/></g>
-              <path d="m42 19-3 6" stroke="#b97550" stroke-width="5"/>
-              <path d="m39 12 10 1 2 7-4 4-7-3z" fill="#ba8158"/><path d="m37 12 2-4 8-1 4 4 6 2-19 2z" fill="#e7f0a1"/>
+              <g class="rear-leg" stroke="var(--profile-shadow,#614335)" stroke-width="6"><path d="M33 50 22 63 12 62"/><path d="m11 62-5 1" stroke="var(--profile-trim,#edeba6)" stroke-width="4"/></g>
+              <g class="front-leg" stroke="var(--profile-skin,#b97550)" stroke-width="7"><path d="m33 49 11 13-5 15"/><path d="m39 77 7 1" stroke="var(--profile-trim,#f7e69b)" stroke-width="4"/></g>
+              <path d="m32 42-4 10 10 4 4-10" fill="#263a39"/><path d="m33 23 11 1-4 22-12-2z" fill="var(--profile-kit,#d85c3d)"/>
+              <path d="m34 25 8 1-1 6-8-2z" fill="var(--profile-trim,#f4cc76)"/>
+              <g class="runner-arm"><path d="m39 27 5 12 11-5" stroke="var(--profile-shadow,#704531)" stroke-width="5.5"/></g>
+              <path d="m42 19-3 6" stroke="var(--profile-skin,#b97550)" stroke-width="5"/>
+              <path d="m39 12 10 1 2 7-4 4-7-3z" fill="var(--profile-skin,#ba8158)"/>
+              <g class="profile-sprite-cap"><path d="m37 12 2-4 8-1 4 4 6 2-19 2z" fill="var(--profile-trim,#e7f0a1)"/></g>
+              <g class="profile-sprite-curls" fill="#292a24"><circle cx="39" cy="13" r="3.4"/><circle cx="41" cy="10" r="3.7"/><circle cx="45" cy="9" r="3.3"/><circle cx="49" cy="11" r="2.8"/><path d="m38 14 12-1 .7 2-12 1z" fill="var(--profile-trim,#e7f0a1)"/></g>
+              <g class="profile-sprite-braid" fill="#3c302e"><path d="m37 16 1-7 5-3 7 3 1 4-7-2-3 5z"/><circle cx="36" cy="15" r="3.3"/><circle cx="33" cy="19" r="3"/><circle cx="30" cy="22" r="2.4"/><path d="m27 23 3-1 1 2-3 2z" fill="var(--profile-trim,#e7f0a1)"/></g>
             </g>
           </svg>
         </div>
@@ -120,6 +126,17 @@
   <noscript><p>Enable JavaScript to load the interactive postcard. <a href="https://kyoto-marathon.com/en/info/course/">Read the official Kyoto course guide ↗</a></p></noscript>
 </main>
 <footer><span>Run Somewhere</span><span>Singapore Builder Day · 2026</span></footer>
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+  <form id="profile-form">
+    <header class="profile-top"><h2 id="profile-title">Runner profile</h2><button id="profile-close" class="secondary" type="button">Close</button></header>
+    <div class="profile-id"><span id="profile-preview-portrait" aria-hidden="true"></span><div><label for="profile-name">Runner name</label><input id="profile-name" type="text" maxlength="30" autocomplete="off" placeholder="Runner"></div></div>
+    <fieldset><legend>Character</legend><div id="profile-characters" class="profile-picks"></div></fieldset>
+    <fieldset><legend>Race kit</legend><div id="profile-kits" class="profile-picks"></div></fieldset>
+    <section class="profile-log" aria-labelledby="profile-log-title"><h3 id="profile-log-title">Your running log</h3><p id="profile-summary"></p><ul id="profile-races"></ul></section>
+    <div class="profile-foot"><p id="profile-storage">This profile stays on this device.</p><button id="profile-save" class="primary" type="submit">Save profile</button></div>
+  </form>
+</dialog>
+<p class="profile-sr-only" id="profile-status" role="status"></p>
 <dialog id="film">
   <div class="film-head"><h2>Along the Katsura River</h2><button class="secondary" id="film-close">Close</button></div>
   <video controls playsinline preload="none" id="film-player" aria-label="Silent 28-second course reconstruction"></video>

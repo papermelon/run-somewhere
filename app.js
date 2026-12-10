@@ -1,4 +1,5 @@
 import config from './config.js';
+import { setupProfile } from './profile.js';
 import { courses } from './courses.js';
 import { createCourseMap } from './course-map.js';
 import { createFlyover } from './flyover.js';
@@ -432,7 +433,7 @@ function setExpanded(value) {
 function bindControls() {
   el('expand-view').onclick = () => setExpanded(!expanded);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && expanded && !el('film').open) {
+    if (event.key === 'Escape' && expanded && !el('film').open && !el('profile-dialog').open) {
       setExpanded(false);
       el('expand-view').focus({preventScroll:true});
     }
@@ -502,6 +503,12 @@ async function openApp() {
   el('card').hidden = false;
   el('races').hidden = false;
 }
+setupProfile(() => races, () => {
+  if (playing) {
+    stopPlayback();
+    el('playback').textContent = 'Play';
+  } else stopAudio();
+});
 openApp().catch(error => {
   console.error('Postcard could not open', error.message);
   el('status').innerHTML = '<h1>Postcard unavailable</h1><p>The course could not be loaded.</p><button class="primary">Try again</button>';
