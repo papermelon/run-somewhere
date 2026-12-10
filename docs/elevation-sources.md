@@ -4,7 +4,7 @@ The flyover profile displays the virtual course kilometer. Its desktop, touch an
 
 ## Kyoto, km 3–7
 
-The distance and elevation readouts in the 28-second Katsura reconstruction synchronize the chart with the film. The organizer describes the river approach in its course guide. [Film credits](../credits.html) · [Kyoto Marathon course guide](https://kyoto-marathon.com/en/info/course/)
+The distance and elevation readouts in the 28-second Katsura reconstruction synchronize the chart with the film. The organizer describes the river approach in its course guide. [Kyoto film sources](../credits.html) · [Kyoto Marathon course guide](https://kyoto-marathon.com/en/info/course/)
 
 The companion track has 112 quarter-second cues, rounded to the nearest 0.1 km and whole meter. The profile groups their elevations into 41 displayed distance bins and uses the median, rounding half meters upward. The resulting heights are 28 m at km 3.0, 36 m at km 6.0 and 49 m at km 7.0. The 21 m difference between endpoints describes net change. Individual readouts and the shape come from the GPX-based reconstruction.
 

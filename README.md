@@ -27,7 +27,7 @@ Supabase Postgres serves the three postcards, their nine geolocated scenes, twel
 
 The course maps follow organizer references. The aerial view draws nearby buildings from OpenFreeMap and OpenMapTiles data, with attribution to OpenStreetMap contributors. [Route sources](docs/route-accuracy.md) · [Map attribution](https://www.openstreetmap.org/copyright)
 
-The Kyoto film is shown with permission. Its distance and elevation readouts synchronize the film and scrubber. [Film credits](https://papermelon.github.io/run-somewhere/credits.html) · [Elevation sources](docs/elevation-sources.md) · [Illustration briefs](docs/artwork.md) · [Audio guide sources](docs/guide-sources.md)
+The Kyoto flyover follows the Katsura River from km 3 to km 7. Its distance and elevation readouts synchronize with the scrubber. [Kyoto film sources](https://papermelon.github.io/run-somewhere/credits.html) · [Elevation sources](docs/elevation-sources.md) · [Illustration briefs](docs/artwork.md) · [Audio guide sources](docs/guide-sources.md)
 
 ## Run locally
 
