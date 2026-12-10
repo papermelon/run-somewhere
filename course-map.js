@@ -1,9 +1,10 @@
 import { courses, layout, projected } from "./courses.js";
+import { bindRunnerPortrait } from "./profile.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-function pointAt(points, km) {
+export function pointAt(points, km) {
   const end = points.findIndex((p) => p[0] >= km);
   if (end < 0) return points.at(-1).slice(1);
   if (end === 0) return points[0].slice(1);
@@ -12,7 +13,7 @@ function pointAt(points, km) {
   return [from[1] + (to[1] - from[1]) * f, from[2] + (to[2] - from[2]) * f];
 }
 
-function pathThrough(points) {
+export function pathThrough(points) {
   return points
     .map(
       ([x, y], i) => (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2),
@@ -32,20 +33,38 @@ export function createCourseMap(container, slug) {
     <image href="./assets/map-${slug}.webp" x="0" y="0" width="1000" height="700"/>
     <path class="geo-shadow" fill="none" stroke="#263831" stroke-width="7" vector-effect="non-scaling-stroke"/>
     <path class="geo-route" fill="none" stroke="#e7f5a4" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
-    <path class="geo-earned" fill="none" stroke="#ff9371" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
-    <g class="geo-places"></g>
-    <g class="geo-marker"><path d="M0 6C-1 2-12-3-12-12a12 12 0 1 1 24 0C12-3 1 2 0 6Z" fill="#1b2b24" stroke="#f7ffc5" stroke-width="2.5"/>
-    <g transform="translate(0 -12)" stroke="#f0f6b4" stroke-width="1.8" fill="none" stroke-linecap="round"><circle cx="2" cy="-6" r="1.6" fill="#f0f6b4"/><path d="m-6 -1 3-3 3 1 3 3 3-1 M0 -3l-2 6 4 2-1 3 M-2 3l-3 4h-3"/></g></g>
+    <path class="geo-section" fill="none" stroke="#ff9274" stroke-width="6" vector-effect="non-scaling-stroke"/>
+    <path class="geo-earned" fill="none" stroke="#77e7e2" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
+    <g class="geo-places"></g><g class="geo-ends"></g>
+    <g class="geo-marker">
+      <path d="M0 2C-3-4-17-12-17-23a17 17 0 1 1 34 0C17-12 3-4 0 2Z" fill="#edf5a7" stroke="#263b30" stroke-width="1.7"/>
+      <circle cx="0" cy="-23" r="14.5" fill="#253a2e"/>
+      <svg x="-13.4" y="-36.4" width="26.8" height="26.8" viewBox="0 0 86 86" aria-hidden="true">
+        <defs><clipPath id="runner-pin-face-${slug}"><circle cx="43" cy="43" r="43"/></clipPath></defs>
+        <g class="geo-portrait" clip-path="url(#runner-pin-face-${slug})"></g>
+      </svg>
+    </g>
     </svg>
-    <div class="geo-controls" role="group" aria-label="Map controls"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Fit entire course">⤢</button></div>
+    <div class="geo-controls" role="group" aria-label="Map controls"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div><div class="geo-scope" role="group" aria-label="Map extent"><button type="button" aria-label="Fit entire course">Whole route</button><button type="button">Postcard section</button></div>
     <div class="geo-credit"><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></div>`;
   container.replaceChildren(div);
   const svg = div.querySelector("svg");
   const select = (name) => div.querySelector(name);
-  const [zoomIn, zoomOut, fit] = div.querySelectorAll("button");
+  const releasePortrait = bindRunnerPortrait(select('.geo-portrait'));
+  const [zoomIn, zoomOut, fit, section] = div.querySelectorAll("button");
+  const scope = div.querySelector(".geo-scope");
+  document.getElementById("map-legend").append(scope);
   const coursePath = pathThrough(points.map((p) => p.slice(1)));
   select(".geo-shadow").setAttribute("d", coursePath);
   select(".geo-route").setAttribute("d", coursePath);
+  const [first, , last] = course.segment;
+  select(".geo-section").setAttribute("d", pathThrough([pointAt(points, first), ...points.filter(([k]) => k > first && k < last).map(p => p.slice(1)), pointAt(points, last)]));
+  const endpoints = (slug === 'gold-coast' ? [[0,'Start / finish']] : [[0,'Start'],[42.195,'Finish']]).map(([k,name]) => {
+    const g = document.createElementNS(SVG,'g');
+    g.innerHTML = '<circle r="5" fill="#fffbd4" stroke="#19251e" stroke-width="2"/><text x="8" y="5">' + name + '</text>';
+    select('.geo-ends').append(g);
+    return [g, ...pointAt(points, k)];
+  });
   const labels = course.labels.map(([lat, lon, name]) => {
     const text = document.createElementNS(SVG, "text");
     text.textContent = name;
@@ -78,13 +97,15 @@ export function createCourseMap(container, slug) {
       "transform",
       `translate(${px} ${py}) scale(${factor})`,
     );
+    for (const [g, ex, ey] of endpoints) g.setAttribute('transform', 'translate('+ex+' '+ey+') scale('+factor+')');
     for (const [el, lx, ly] of labels) {
       el.setAttribute("transform", `translate(${lx} ${ly}) scale(${factor})`);
       el.setAttribute("text-anchor", lx > 830 ? "end" : "start");
+      el.style.display = endpoints.some(([,ex,ey]) => Math.abs(ex-lx)/factor < 65 && Math.abs(ey-ly)/factor < 13) ? "none" : "";
     }
   }
 
-  function setKm(value) {
+  function setKm(value, earned = false) {
     km = clamp(Number(value) || 0, 0, 42.195);
     const xy = pointAt(points, km);
     select(".geo-earned").setAttribute(
@@ -94,6 +115,7 @@ export function createCourseMap(container, slug) {
         xy,
       ]),
     );
+    select(".geo-earned").style.display = earned ? "" : "none";
     svg.dataset.km = km.toFixed(3);
     paint();
   }
@@ -135,6 +157,7 @@ export function createCourseMap(container, slug) {
   zoomIn.onclick = () => zoom(0.72);
   zoomOut.onclick = () => zoom(1 / 0.72);
   fit.onclick = showAll;
+  section.onclick = focusSegment;
   svg.onpointerdown = (e) => {
     if (e.button !== 0) return;
     drag = {
@@ -166,7 +189,9 @@ export function createCourseMap(container, slug) {
     showAll,
     focusSegment,
     destroy() {
+      releasePortrait();
       observer.disconnect();
+      scope.remove();
       div.remove();
     },
   };

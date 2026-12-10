@@ -1,8 +1,9 @@
 import config from './config.js';
+import { updateRunnerBadge } from './runner-badge.js';
 import { setupProfile } from './profile.js';
 import { courses } from './courses.js';
 import { createCourseMap } from './course-map.js';
-import { createFlyover } from './flyover.js';
+import { createLocator, createRouteTour } from './route-tour.js';
 import { metersFor, saved, stopRun, toggleSaved, tracking, watchRun } from './tracker.js';
 import { guideText, playGuide, registerGuides, stopGuide } from './voice.js';
 
@@ -15,7 +16,9 @@ const titles = {kyoto:'Along the Katsura.', 'hong-kong':'Under the harbour.', 'g
 let races = [];
 let race;
 let map;
-let fly;
+let tour;
+let locator;
+let mapOverride;
 let mode = 'cover';
 let view = 'landscape';
 let step = 0;
@@ -85,22 +88,33 @@ function setScene(stem, alt) {
   el('scene').alt = alt;
 }
 function setView(next, refit = false) {
+  const changed = next !== view;
+  if (next !== 'flyover' && view === 'flyover') tour?.leave();
   view = next;
   const mapping = next === 'map', flying = next === 'flyover';
+  if (!mapping || refit) mapOverride = undefined;
   el('map-panel').hidden = !mapping;
-  el('scene-picture').hidden = mapping || flying;
-  el('scene').hidden = mapping || flying;
-  el('fly-scene').hidden = !flying;
-  el('fly-canvas').hidden = !flying;
-  if (flying && !fly) fly = createFlyover(el('fly-canvas'), race.slug);
-  if (flying && !el('fly-scene').getAttribute('src')) el('fly-scene').src = imagePath('fly-' + race.slug);
-  el('fly-scene').alt = 'Illustrated aerial reconstruction of ' + race.section;
+  el('scene-picture').hidden = el('scene').hidden = mapping || flying;
+  el('locator').hidden = mapping || flying;
+  el('map-legend').hidden = !mapping;
+  el('map-earned').hidden = mode !== 'run';
+  el('tour-controls').hidden = !flying;
+  el('film-open').hidden = flying;
+  el('map-edition').textContent = courses[race.slug].edition + ' · Approximate line';
   for (const id of ['landscape', 'map', 'flyover']) el(id).setAttribute('aria-pressed', String(id === next));
   el('runner').hidden = next !== 'landscape' || !['preview','run'].includes(mode);
-  el('art-label').textContent = mapping ? 'Approximate course line' : flying ? 'Illustrated flyover' : 'Illustrated reconstruction';
-  if (flying && mode === 'run') el('art-label').textContent = 'Featured flyover · ' + race.section + ' (illustration). Course map shows your virtual progress.';
-  el('frame').dataset.view = next;
-  if (mapping && refit) mode === 'run' ? map.showAll() : map.focusSegment();
+  el('frame').dataset.view = el('card').dataset.view = next;
+  if (flying) {
+    if (changed) {
+      stopPlayback();
+      el('playback').textContent = 'Play';
+    }
+    if (!tour) tour = createRouteTour(race, km => locator.position(km));
+    tour.enter(refit);
+  } else {
+    locator.label(mode,step,currentLandmark());
+    if (mapping && refit) map.showAll();
+  }
   paintPosition();
 }
 function paintPosition() {
@@ -121,18 +135,21 @@ function paintPosition() {
   }
   const frame = el('frame');
   frame.style.setProperty('--runner-left', (19 + 53 * progress) + '%');
+  updateRunnerBadge(km, mode, race.slug, tracking() === race.slug);
   frame.style.setProperty('--pan', (55 + 20 * progress) + '%');
   frame.style.setProperty('--terrain-shift', (3.5 - 7 * progress) + '%');
   frame.style.setProperty('--flight-x', (-4 + 8 * progress) + '%');
   frame.style.setProperty('--flight-y', (3 - 6 * progress) + '%');
   frame.style.setProperty('--flight-scale', (1.18 + progress * .13).toFixed(3));
   el('progress').style.setProperty('--line-progress', ((mode === 'cover' ? 0 : progress) * 100) + '%');
-  if (view === 'map') map.setKm(km);
-  if (view === 'flyover') {
-    const inSegment = km >= segment[0] && km <= segment.at(-1);
-    const flyProgress = mode === 'run' ? (inSegment ? (km - segment[0]) / (segment.at(-1) - segment[0]) : .5) : progress;
-    fly?.setProgress(flyProgress);
+  if (view === 'map') {
+    const virtualKm = mapOverride ?? km;
+    const trackingPin = mode === 'run' && mapOverride === undefined;
+    map.setKm(virtualKm, trackingPin);
+    el('map-position').textContent = (trackingPin ? 'Your run' : 'Preview') + ' · km ' + Number(virtualKm.toFixed(2));
+    el('map-earned').hidden = !trackingPin;
   }
+  if (view === 'landscape') locator.position(mode === 'run' ? currentLandmark(displayedMeters).meters/1000 : km);
 }
 function stopPlayback() {
   cancelAnimationFrame(animation);
@@ -163,6 +180,8 @@ function startPlayback() {
 }
 function startMoment(i, auto) {
   stopPlayback();
+  if (view === 'flyover') setView('landscape');
+  mapOverride = undefined;
   step = i;
   elapsed = 0;
   mode = i >= race.moments.length ? 'recap' : 'preview';
@@ -200,9 +219,9 @@ function renderStory() {
   el('race-details').hidden = !cover && !run;
   el('gps-status').hidden = !run;
   el('voice').hidden = recap;
-  el('film-open').hidden = race.slug !== 'kyoto' || run;
+
   const nextLandmark = race.landmarks.find(item => item.meters > displayedMeters);
-  el('course-label').textContent = run ? nextLandmark ? 'Next at ' + nextLandmark.meters / 1000 + ' km' : 'Finish line' : 'Course line';
+  el('course-label').textContent = run ? nextLandmark ? 'Next at ' + nextLandmark.meters / 1000 + ' km' : 'Finish line' : 'Postcard section';
   el('section-name').textContent = run ? (nextLandmark || mark).title : race.section;
   [...el('progress').children].forEach((button, i) => {
     if (preview && i === step) button.setAttribute('aria-current', 'step');
@@ -234,6 +253,7 @@ function updateRun(meters) {
 }
 function showRun() {
   stopPlayback();
+  if (view === 'flyover') setView('landscape');
   mode = 'run';
   displayedMeters = metersFor(race.slug);
   el('gps-status').textContent = 'Run outdoors with this page visible. Each GPS kilometer adds to this marathon across outings. Only distance is saved on this device.';
@@ -313,8 +333,9 @@ function selectRace(slug, focus = false) {
     stopPlayback();
     stopRunView();
     map.destroy();
-    fly?.destroy();
-    fly = undefined;
+    tour?.destroy();
+    tour = undefined;
+    mapOverride = undefined;
   }
   race = races.find(item => item.slug === slug) || races[0];
   mode = 'cover';
@@ -345,6 +366,7 @@ function selectRace(slug, focus = false) {
   }));
   el('fly-scene').removeAttribute('src');
   el('guide-transcript').open = false;
+  locator = createLocator(race);
   map = createCourseMap(el('map-panel'), race.slug);
   const stops = race.moments.map((moment, i) => {
     const button = document.createElement('button');
@@ -375,6 +397,7 @@ function renderGallery() {
     const url = new URL(location.href);
     url.hash = '';
     url.searchParams.set('race', item.slug);
+    url.searchParams.delete('view');
     link.href = url.href;
     link.setAttribute('aria-label', 'Open ' + item.race + ' postcard');
     link.onclick = evt => {
@@ -428,12 +451,12 @@ function setExpanded(value) {
   el('expand-view').title = el('expand-label').textContent;
   el('expand-icon').setAttribute('d', value ? 'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5' : 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
   window.scrollTo({top:0,behavior:'instant'});
-  if (view === 'map') requestAnimationFrame(() => mode === 'run' ? map.showAll() : map.focusSegment());
+  if (view === 'map') requestAnimationFrame(() => map.showAll());
 }
 function bindControls() {
   el('expand-view').onclick = () => setExpanded(!expanded);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && expanded && !el('film').open && !el('profile-dialog').open) {
+    if (event.key === 'Escape' && expanded && !el('profile-dialog').open) {
       setExpanded(false);
       el('expand-view').focus({preventScroll:true});
     }
@@ -442,7 +465,7 @@ function bindControls() {
   el('playback').onclick = () => {
     if (mode === 'recap') return startMoment(0, !reduced.matches);
     if (playing) { stopPlayback(); el('playback').textContent = 'Play'; }
-    else { narrate(); startPlayback(); }
+    else { if (view === 'flyover') setView('landscape'); narrate(); startPlayback(); }
   };
   for (const id of ['landscape','map','flyover']) el(id).onclick = () => setView(id,true);
   el('open-run').onclick = showRun;
@@ -460,15 +483,15 @@ function bindControls() {
     el('voice').textContent = voiceEnabled ? '◖ Audio guide on' : '◖ Audio guide off';
     if (voiceEnabled) narrate(); else stopAudio();
   };
-  el('film-open').onclick = () => {
-    if (playing) { stopPlayback(); el('playback').textContent = 'Play'; } else stopAudio();
-    const video = el('film-player');
-    if (!video.hasAttribute('src')) video.src = './assets/katsura-river.mp4';
-    el('film').showModal();
-    video.play().catch(() => {});
+  el('film-open').onclick = () => { setView('flyover',true); el('flyover').focus(); };
+  el('locator').onclick = () => { setView('map',true); el('map').focus({preventScroll:true}); };
+  el('tour-map').onclick = () => {
+    const km = tour.getKm();
+    setView('map',true);
+    mapOverride = km;
+    paintPosition();
+    el('map').focus({preventScroll:true});
   };
-  el('film-close').onclick = () => el('film').close();
-  el('film').onclose = () => el('film-player').pause();
   el('saved-filter').onclick = () => {
     savedOnly = !savedOnly;
     el('saved-filter').setAttribute('aria-pressed', String(savedOnly));
@@ -477,12 +500,15 @@ function bindControls() {
   };
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return;
+    tour?.pause();
     if (playing) { stopPlayback(); el('playback').textContent = 'Play'; }
     else stopAudio();
   });
   window.addEventListener('popstate', () => {
     const target = new URL(location.href).searchParams.get('race') || 'kyoto';
     if (target !== race.slug) selectRace(target, true);
+    const targetView = new URL(location.href).searchParams.get('view');
+    setView(['map','flyover'].includes(targetView) ? targetView : 'landscape',true);
   });
 }
 async function openApp() {
@@ -502,8 +528,11 @@ async function openApp() {
   el('status').hidden = true;
   el('card').hidden = false;
   el('races').hidden = false;
+  const initial = new URL(location.href).searchParams.get('view');
+  if (['map','flyover'].includes(initial)) setView(initial,true);
 }
 setupProfile(() => races, () => {
+  tour?.pause();
   if (playing) {
     stopPlayback();
     el('playback').textContent = 'Play';

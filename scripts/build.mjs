@@ -8,8 +8,8 @@ if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(SUPABASE_URL ?? '') ||
 }
 
 const files = [
-  'index.html', 'credits.html', 'style.css', 'course-map.css', 'app.js', 'profile.js', 'profile.css',
-  'courses.js', 'course-map.js', 'flyover.js', 'tracker.js', 'voice.js',
+  'index.html', 'credits.html', 'style.css', 'course-map.css', 'app.js', 'profile.js', 'runner-badge.js', 'profile.css',
+  'courses.js', 'course-map.js', 'flyover.js', 'route-tour.js', 'route-tour.css', 'elevation.js', 'elevation.css', 'route-flight.js', 'tracker.js', 'voice.js',
 ];
 const sources = new Map(await Promise.all(files.map(async name => [name, await readFile(name, 'utf8')])));
 sources.set('config.js', 'export default ' + JSON.stringify({

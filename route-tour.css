@@ -1,0 +1,39 @@
+#flight-canvas,#film-player{position:absolute;inset:0;width:100%;height:100%;display:block}
+#film-player{object-fit:contain;background:#101a16}
+#card .course-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}
+#card #progress{width:clamp(85px,13vw,165px)}
+#locator{grid-column:1/-1;display:flex;align-items:center;text-align:left;gap:13px;color:var(--cream,#f1efd9);background:#22332c;border:1px solid #485b4d;padding:8px 12px;border-radius:6px;cursor:pointer;width:100%}
+#locator svg{width:64px;height:44px;flex:none;background:#192820;border-radius:4px}
+#mini-route,#mini-section{fill:none;stroke:#e3edac;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}
+#mini-section{stroke:#ff987a;stroke-width:48}
+#mini-pin{fill:#fc9777;stroke:#192820;stroke-width:17}
+#mini-start,#mini-finish{fill:#e3edac}
+#locator strong{margin-top:3px;font-size:17px}
+#locator-km,.locator-link,.range-ends,.tour-foot,#tour-km,#map-legend{font:11px/1.4 var(--mono,monospace)}
+#locator-km{color:#ffb397}
+.locator-link{margin-left:auto;color:#e7f1b6;white-space:nowrap}
+#map-legend{grid-column:1/-1;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+#map-legend span::before{content:'';display:inline-block;width:19px;height:4px;vertical-align:middle;margin-right:6px;border-radius:10px;background:#e7f5a4}
+#map-legend #map-key::before{background:#ff9274}
+#map-legend #map-earned::before{background:#77e7e2}
+#map-edition{color:var(--muted)}
+#tour-controls{grid-column:1/-1;width:100%}
+#tour-modes{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 11px}
+#tour-modes button,#tour-play{border-radius:18px;font:600 12px/1.2 system-ui;padding:8px 13px;background:#25342d;color:#f7f4de;border:1px solid #5c6e60}
+#tour-modes [aria-pressed=true]{background:#e1ecaa;color:#233326;border-color:#e1ecaa}
+.tour-caption,.tour-foot,.range-ends{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tour-caption strong{margin:0;font-size:20px}
+#tour-km{color:#ffb499;white-space:nowrap}
+.tour-transport{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:8px 0 5px}
+#tour-play{min-width:65px}
+#tour-scrub{width:100%;margin:0;accent-color:#f59474;cursor:pointer}
+.range-ends{font-size:10px;color:var(--muted)}
+.tour-foot{margin:9px 0 1px;flex-wrap:wrap}
+.tour-foot a,.tour-foot button{color:var(--muted);text-underline-offset:2px;font:inherit}
+.tour-foot button{margin-left:auto;padding:4px 0;text-decoration:underline;background:none;cursor:pointer}
+#card[data-view=flyover] .course-meta,#card[data-view=flyover] #progress,#card[data-view=flyover] #distance{display:none}
+#card[data-view=landscape] .course-meta{display:none}
+#card[data-view=landscape] #progress{grid-column:1/-1;justify-self:center;width:min(65%,195px)}
+#card[data-mode=run][data-view=landscape] #distance{grid-column:1/-1}
+#card .course-bar:has(#locator:not([hidden])){padding-block:10px}
+@media(max-width:720px){#locator{gap:9px;padding:6px 8px}#locator svg{width:49px;height:39px}#locator strong{font-size:15px}.locator-link{font-size:10px}#card .course-bar{gap:7px;padding:8px 10px}#tour-modes button{font-size:11px;padding:8px 10px}.tour-caption strong{font-size:17px}}

@@ -39,6 +39,44 @@ function portrait(character, kit) {
   return '<svg viewBox="0 0 86 86" aria-hidden="true" focusable="false"><rect width="86" height="86" rx="43" fill="#c9cba7"/><path d="M0 58 45 46 86 53v33H0z" fill="#a6b294"/><path d="m16 86 4-14 12-10 8-3 14 2 13 8 9 17z" fill="'+base+'"/><path d="m25 67 9-5 1 7 14 7 10-10 5 3-13 15-19-7z" fill="'+trim+'"/><path d="m38 49 16-1-1 15-6 8-12-6z" fill="'+shadow+'"/><path d="m31 31 14-10 13 5 5 13 5 7-6 3-2 9-10 4-12-7-5-9-5-1-3-7 3-4 5 1z" fill="'+skin+'"/><path d="m52 36 8-1 1 2-8 1z" fill="'+hair+'"/><circle cx="58" cy="40" r="1.45" fill="#252c27"/><path d="m55 52 6-2" fill="none" stroke="'+shadow+'" stroke-width="1.7" stroke-linecap="round"/>'+haircuts[character]+'</svg>';
 }
 
+// Map pins reuse the same illustrated head as the profile controls.
+export function bindRunnerPortrait(group) {
+  const render = () => {
+    const root = document.documentElement;
+    const saved = readProfile();
+    const character = root.dataset.profileCharacter || saved.character;
+    const kit = root.dataset.profileKit || saved.kit;
+    group.innerHTML = portrait(character, kit);
+    const svg = group.firstElementChild;
+    svg.setAttribute('width', '86');
+    svg.setAttribute('height', '86');
+    group.dataset.character = character;
+    group.dataset.kit = kit;
+  };
+  render();
+  window.addEventListener('run-somewhere-profile', render);
+  return () => window.removeEventListener('run-somewhere-profile', render);
+}
+
+function showFullBody(container, character, kit) {
+  const sprite = byId('runner')?.querySelector('svg')?.cloneNode(true);
+  if (!sprite) {
+    container.innerHTML = portrait(character, kit);
+    return;
+  }
+  const person = CHARACTERS[character], colors = KITS[kit];
+  container.style.setProperty('--profile-skin', person.skin);
+  container.style.setProperty('--profile-shadow', person.shadow);
+  container.style.setProperty('--profile-kit', colors.base);
+  container.style.setProperty('--profile-trim', colors.trim);
+  for (const key of Object.keys(CHARACTERS)) {
+    sprite.querySelector('.profile-sprite-' + key)?.style.setProperty('display', key === character ? 'inline' : 'none');
+  }
+  sprite.setAttribute('aria-hidden', 'true');
+  sprite.classList.add('profile-full-body');
+  container.replaceChildren(sprite);
+}
+
 function radioChoice(group, id, label, icon) {
   const input = document.createElement('input');
   input.type = 'radio';
@@ -72,6 +110,7 @@ export function setupProfile(getRaces, onOpen) {
     root.style.setProperty('--profile-kit',kit.base);
     root.style.setProperty('--profile-trim',kit.trim);
     for (const badge of headingPortraits) badge.innerHTML = portrait(current.character,current.kit);
+    window.dispatchEvent(new Event('run-somewhere-profile'));
     byId('profile-nav-name').textContent = current.name || 'Runner profile';
     for (const id of ['profile-open','profile-stage-open']) {
       byId(id).title = current.name ? current.name + ' · Runner profile' : 'Runner profile';
@@ -79,7 +118,7 @@ export function setupProfile(getRaces, onOpen) {
     }
   }
   function refreshDraft() {
-    byId('profile-preview-portrait').innerHTML = portrait(draft.character,draft.kit);
+    showFullBody(byId('profile-preview-portrait'),draft.character,draft.kit);
     for (const label of byId('profile-characters').children) {
       const choice = label.querySelector('input');
       choice.checked = choice.value === draft.character;

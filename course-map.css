@@ -83,3 +83,14 @@
     font-size: 8px;
   }
 }
+.geo-scope {position:absolute;right:10px;bottom:24px;display:flex;gap:2px;background:#15251ef5;border-radius:20px;border:1px solid #708374;padding:3px}
+.geo-scope button {background:transparent;color:#fff9df;padding:7px 10px;font:600 11px/1.2 system-ui;border-radius:16px}
+.geo-scope button:hover,.geo-scope button:focus-visible{background:#405546}
+.geo-ends text {font:700 11px system-ui;fill:#fffbd4;stroke:#19251e;stroke-width:3.5px;paint-order:stroke}
+.frame[data-view=map] #art-label {display:none}
+/* Reserve the map header for view controls so they cannot cover course geometry. */
+.frame[data-view=map]{background:#20312a}
+.frame[data-view=map] #map-panel{top:55px;height:calc(100% - 55px)}
+.geo-scope{position:static;display:inline-flex;margin:0;justify-self:start}
+#map-legend .geo-scope{margin-left:auto}
+@media(max-width:720px){.frame[data-view=map]{height:clamp(325px,45svh,455px)}.frame[data-view=map] #map-panel{top:50px;height:calc(100% - 50px)}#map-legend .geo-scope{margin-left:0}}

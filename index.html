@@ -25,7 +25,7 @@
       document.head.append(hint);
     }
   </script>
-  <link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./course-map.css"><link rel="stylesheet" href="./profile.css">
+  <link rel="icon" href="./assets/mark.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./course-map.css"><link rel="stylesheet" href="./profile.css"><link rel="stylesheet" href="./elevation.css"><link rel="stylesheet" href="./route-tour.css">
 </head>
 <body>
 <header class="mast">
@@ -55,7 +55,7 @@
       </div>
       <div class="support-actions">
         <button id="voice" aria-pressed="false"><span aria-hidden="true">◖</span> Audio guide off</button>
-        <button id="film-open" hidden>Watch course film ↗</button>
+        <button id="film-open" hidden>Open route flyover ↗</button>
       </div>
       <details id="guide-transcript" hidden><summary>Read the audio guide</summary><p id="transcript"></p></details>
       <details id="race-details" hidden>
@@ -80,6 +80,8 @@
         </picture>
         <img id="fly-scene" alt="" hidden>
         <canvas id="fly-canvas" aria-hidden="true" hidden></canvas>
+        <canvas id="flight-canvas" aria-label="Moving aerial map of the full course" hidden></canvas>
+        <video id="film-player" playsinline muted preload="metadata" aria-label="Silent Kyoto course reconstruction from km 3 to km 7" hidden></video>
         <div id="map-panel" hidden></div>
         <div id="runner" aria-hidden="true" hidden>
           <svg viewBox="0 0 72 88" fill="none">
@@ -104,6 +106,21 @@
         <span id="art-label">Illustrated reconstruction</span>
       </div>
       <div class="course-bar">
+        <button id="locator" type="button" aria-label="See this scene on the full course map">
+          <svg viewBox="0 0 1000 700" aria-hidden="true">
+            <path id="mini-route"/><path id="mini-section"/><circle id="mini-start" r="23"/><circle id="mini-finish" r="23"/><circle id="mini-pin" r="43"/>
+          </svg>
+          <span><span id="locator-km"></span><strong id="locator-place"></strong></span>
+          <span class="locator-link">Course map ↗</span>
+        </button>
+        <div id="map-legend" hidden><span>42.195 km course</span><span id="map-key"></span><span id="map-earned" hidden>Your distance</span><b id="map-position"></b><small id="map-edition"></small></div>
+        <section id="tour-controls" aria-label="Flyover player" hidden>
+          <div id="tour-modes" role="group" aria-label="Flyover mode"></div>
+          <div class="tour-caption"><strong id="tour-place"></strong><output id="tour-km" for="tour-scrub"></output></div>
+          <div class="tour-transport"><button type="button" id="tour-play">Play</button><div><input type="range" id="tour-scrub" aria-label="Flyover course kilometer"><div class="range-ends"><span id="tour-start"></span><span id="tour-end"></span></div></div></div>
+          <div id="tour-elevation"></div>
+          <div class="tour-foot"><small id="flight-credit" hidden><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></small><a id="film-credit" href="./credits.html" hidden>Film credits ↗</a><button id="tour-map" type="button">See on course map ↗</button></div>
+        </section>
         <div class="course-meta"><span class="kicker" id="course-label">Course line</span><strong id="section-name"></strong></div>
         <div id="progress" role="group" aria-label="Preview moments"></div>
         <div id="distance" hidden><strong id="meters">0.00 km</strong><span>of 42.195 km</span></div>
@@ -137,10 +154,5 @@
   </form>
 </dialog>
 <p class="profile-sr-only" id="profile-status" role="status"></p>
-<dialog id="film">
-  <div class="film-head"><h2>Along the Katsura River</h2><button class="secondary" id="film-close">Close</button></div>
-  <video controls playsinline preload="none" id="film-player" aria-label="Silent 28-second course reconstruction"></video>
-  <p>28 seconds · Course reconstruction <a href="./credits.html">Film credits ↗</a></p>
-</dialog>
 <script src="./app.js" type="module"></script>
 </body></html>
