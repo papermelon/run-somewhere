@@ -488,7 +488,11 @@ function bindControls() {
     el('voice').textContent = voiceEnabled ? '◖ Audio guide on' : '◖ Audio guide off';
     if (voiceEnabled) narrate(); else stopAudio();
   };
-  el('film-open').onclick = () => { setView('flyover',true); el('flyover').focus(); };
+  el('film-open').onclick = () => {
+    setView('flyover',true);
+    el('flyover').focus({preventScroll:true});
+    requestAnimationFrame(() => el('frame').scrollIntoView({block:'start',behavior:'instant'}));
+  };
   el('locator').onclick = () => { setView('map',true); el('map').focus({preventScroll:true}); };
   el('tour-map').onclick = () => {
     const km = tour.getKm();
