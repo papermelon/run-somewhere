@@ -6,17 +6,11 @@ import { createElevation, filmKmAt, filmTimeAt } from './elevation.js';
 
 const byId = id => document.getElementById(id);
 const finish = 42.195;
-const fmt = km => Number(km.toFixed(2)).toString();
-const locations = {
-  kyoto: ['Katsura riverbank', 'Togetsukyo Bridge viewpoint', 'Turn inland toward Sagano'],
-  'hong-kong': ['Kowloon tunnel approach', 'Beneath Victoria Harbour', 'Hong Kong Island exit'],
-  'gold-coast': ['Main Beach approach', 'Main Beach oceanfront', 'Toward Surfers Paradise']
-};
-
+const fmt = km => km === finish ? '42.195' : Number(km.toFixed(2)).toString();
 export function createLocator(race) {
   const course = courses[race.slug];
   const {points} = layout(course);
-  const [first,,last] = course.segment;
+  const [first,,last] = race.moments.map(moment => moment.course_km);
   byId('mini-route').setAttribute('d', pathThrough(points.map(p => p.slice(1))));
   byId('mini-section').setAttribute('d', pathThrough([pointAt(points,first), ...points.filter(p => p[0]>first && p[0]<last).map(p => p.slice(1)), pointAt(points,last)]));
   const ends = [points[0],points.at(-1)];
@@ -30,8 +24,8 @@ export function createLocator(race) {
     position,
     label(mode, step, mark) {
       const preview = mode === 'preview', running = mode === 'run';
-      const text = running ? mark.title : preview ? locations[race.slug][step] : race.section;
-      const distance = running ? fmt(mark.meters/1000) : preview ? fmt(course.segment[step]) : fmt(first) + '–' + fmt(last);
+      const text = running ? mark.title : preview ? race.moments[step].place_name : race.section;
+      const distance = running ? fmt(mark.meters/1000) : preview ? fmt(race.moments[step].course_km) : fmt(first) + '–' + fmt(last);
       byId('locator-place').textContent = text;
       byId('locator-km').textContent = 'Approx. km ' + distance;
       byId('map-key').textContent = 'Postcard · km ' + fmt(first) + '–' + fmt(last);
@@ -41,7 +35,7 @@ export function createLocator(race) {
 }
 
 export function createRouteTour(race, onPosition) {
-  const slug = race.slug, course = courses[slug], section = course.segment;
+  const slug = race.slug, section = race.moments.map(moment => moment.course_km);
   const video = byId('film-player'), range = byId('tour-scrub'), play = byId('tour-play');
   const kinds = ['route','art',...(slug === 'kyoto' ? ['film'] : [])];
   const modes = byId('tour-modes');
@@ -70,12 +64,12 @@ export function createRouteTour(race, onPosition) {
     elevation?.setKm(km);
     onPosition(km);
     const near = section.reduce((best,v,i) => Math.abs(km-v)<Math.abs(km-section[best])? i : best,0);
-    let where = locations[slug][near];
+    let where = race.moments[near].place_name;
     if (km < section[0]-.2 || km > section.at(-1)+.2) {
       if (kind === 'film') where = km < section[0] ? 'Approaching the Katsura River' : 'Toward Sagano';
       else {
         const last = race.landmarks.filter(m => m.meters/1000 <= km).at(-1);
-        where = last && km-last.meters/1000 < .35 ? last.title : 'Toward ' + (race.landmarks.find(m => m.meters/1000 > km)?.title || race.finish_place);
+        where = last && km-last.meters/1000 < .35 ? last.title : 'Next landmark · ' + (race.landmarks.find(m => m.meters/1000 > km)?.title || race.finish_place);
       }
     }
     byId('tour-place').textContent = where;

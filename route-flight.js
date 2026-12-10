@@ -206,8 +206,9 @@ export function createRouteFlight(canvas, slug) {
   const observer = new ResizeObserver(schedule);
   observer.observe(canvas); reduced.addEventListener('change', schedule);
   map.onload = map.onerror = schedule;
-  map.src = new URL('./assets/map-' + slug + '.webp', import.meta.url).href;
-  fetch(new URL('./assets/flight-buildings-' + slug + '.json', import.meta.url), { signal: abort.signal })
+  const release = new URL(import.meta.url).search;
+  map.src = new URL('./assets/map-' + slug + '.webp' + release, import.meta.url).href;
+  fetch(new URL('./assets/flight-buildings-' + slug + '.json' + release, import.meta.url), { signal: abort.signal })
     .then(r => r.ok ? r.json() : []).then(data => { if (!disposed) { buildings = data; schedule(); } })
     .catch(() => {});
   schedule();

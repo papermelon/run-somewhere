@@ -94,3 +94,4 @@
 .geo-scope{position:static;display:inline-flex;margin:0;justify-self:start}
 #map-legend .geo-scope{margin-left:auto}
 @media(max-width:720px){.frame[data-view=map]{height:clamp(325px,45svh,455px)}.frame[data-view=map] #map-panel{top:50px;height:calc(100% - 50px)}#map-legend .geo-scope{margin-left:0}}
+.geo-scope button[aria-pressed=true]{color:#19281e;background:#dfeab4}

@@ -118,7 +118,7 @@ function setView(next, refit = false) {
   paintPosition();
 }
 function paintPosition() {
-  const segment = courses[race.slug].segment;
+  const segment = race.moments.map(moment => moment.course_km);
   let km = segment[0], progress = 0;
   if (mode === 'run') {
     km = displayedMeters / 1000;
@@ -203,9 +203,7 @@ function renderStory() {
   if (run) {
     setScene(mark.artwork, 'Illustration of ' + mark.title);
   } else if (preview) {
-    const middle = {kyoto:'kyoto-run', 'hong-kong':'hong-kong-interior', 'gold-coast':'gold-coast'};
-    const plate = [race.slug+'-approach', middle[race.slug], race.slug+'-exit'][step];
-    setScene(plate, race.section + ' · ' + moment.title + '. ' + moment.caption);
+    setScene(moment.artwork, moment.place_name + '. ' + moment.caption);
   } else {
     setScene(race.slug,race.artwork_alt);
   }
@@ -374,7 +372,7 @@ function selectRace(slug, focus = false) {
   el('fly-scene').removeAttribute('src');
   el('guide-transcript').open = false;
   locator = createLocator(race);
-  map = createCourseMap(el('map-panel'), race.slug);
+  map = createCourseMap(el('map-panel'), race.slug, race.moments.map(moment => moment.course_km));
   const stops = race.moments.map((moment, i) => {
     const button = document.createElement('button');
     button.className = 'step';
@@ -521,7 +519,7 @@ function bindControls() {
 async function openApp() {
   const url = new URL('/rest/v1/postcards', config.url);
   url.search = new URLSearchParams({
-    select:'*,moments(position,title,caption),landmarks(meters,title,guidance,artwork),guides(cue,transcript,recording)',
+    select:'*,moments(position,title,caption,course_km,place_name,artwork),landmarks(meters,title,guidance,artwork),guides(cue,transcript,recording)',
     'moments.order':'position.asc', 'landmarks.order':'meters.asc'
   });
   const response = await fetch(url, {headers:{apikey:config.key}, signal:AbortSignal.timeout(15000)});

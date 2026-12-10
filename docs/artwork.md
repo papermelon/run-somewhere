@@ -1,6 +1,6 @@
 # Artwork and reconstruction
 
-All 15 landscape plates were generated for Run Somewhere on 10 December 2026 with Codex’s built-in image generation tool. They depict imagined scenes. Course maps use a separate geographic data source. The app animates the runner, camera and route line in the browser.
+All 22 landscape and aerial plates were generated for Run Somewhere on 10 December 2026 with Codex’s built-in image generation tool. They depict imagined scenes. Course maps use a separate geographic data source. The app animates the runner, camera and route line in the browser.
 
 The image files are under `assets/`. The preview link image combines the Kyoto plate with the new Run Somewhere lettering. These are the generation briefs.
 

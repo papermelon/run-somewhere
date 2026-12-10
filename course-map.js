@@ -21,7 +21,7 @@ export function pathThrough(points) {
     .join(" ");
 }
 
-export function createCourseMap(container, slug) {
+export function createCourseMap(container, slug, segment = courses[slug].segment) {
   const course = courses[slug];
   const { points, pixel } = layout(course);
   let km = 0;
@@ -30,7 +30,7 @@ export function createCourseMap(container, slug) {
   const div = document.createElement("div");
   div.className = "geo-map";
   div.innerHTML = `<svg class="geo-surface" viewBox="0 0 1000 700" role="img" aria-label="Illustrated marathon route on a geographic basemap">
-    <image href="./assets/map-${slug}.webp" x="0" y="0" width="1000" height="700"/>
+    <image href="./assets/map-${slug}.webp${new URL(import.meta.url).search}" x="0" y="0" width="1000" height="700"/>
     <path class="geo-shadow" fill="none" stroke="#263831" stroke-width="7" vector-effect="non-scaling-stroke"/>
     <path class="geo-route" fill="none" stroke="#e7f5a4" stroke-width="3.5" vector-effect="non-scaling-stroke"/>
     <path class="geo-section" fill="none" stroke="#ff9274" stroke-width="6" vector-effect="non-scaling-stroke"/>
@@ -57,7 +57,7 @@ export function createCourseMap(container, slug) {
   const coursePath = pathThrough(points.map((p) => p.slice(1)));
   select(".geo-shadow").setAttribute("d", coursePath);
   select(".geo-route").setAttribute("d", coursePath);
-  const [first, , last] = course.segment;
+  const [first, , last] = segment;
   select(".geo-section").setAttribute("d", pathThrough([pointAt(points, first), ...points.filter(([k]) => k > first && k < last).map(p => p.slice(1)), pointAt(points, last)]));
   const endpoints = (slug === 'gold-coast' ? [[0,'Start / finish']] : [[0,'Start'],[42.195,'Finish']]).map(([k,name]) => {
     const g = document.createElementNS(SVG,'g');
@@ -144,16 +144,24 @@ export function createCourseMap(container, slug) {
     };
     paint();
   }
-  const showAll = () =>
+  function mapExtent(whole) {
+    fit.setAttribute('aria-pressed',String(whole));
+    section.setAttribute('aria-pressed',String(!whole));
+  }
+  const showAll = () => {
+    mapExtent(true);
     fitPoints(
       points.map((p) => p.slice(1)),
       1.18,
     );
-  const focusSegment = () =>
+  };
+  const focusSegment = () => {
+    mapExtent(false);
     fitPoints(
-      course.segment.map((k) => pointAt(points, k)),
+      segment.map((k) => pointAt(points, k)),
       1.85,
     );
+  };
   zoomIn.onclick = () => zoom(0.72);
   zoomOut.onclick = () => zoom(1 / 0.72);
   fit.onclick = showAll;
